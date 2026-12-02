@@ -49,6 +49,25 @@ describe('metrics', () => {
 
     assert.ok(collected().some((series) => series.name === 'kept'))
   })
+
+  it('should exclude the named instruments', () => {
+    const excluded = registry().counter('excluded.by.name')
+
+    metrics({ exclude: ['excluded.by.name'] })
+    excluded.add(1)
+
+    assert.ok(!collected().some((series) => series.name === 'excluded.by.name'))
+  })
+
+  it('should measure what an earlier configuration excluded', () => {
+    const restored = registry().counter('restored.by.name')
+
+    metrics({ exclude: ['restored.by.name'] })
+    metrics({})
+    restored.add(1)
+
+    assert.ok(collected().some((series) => series.name === 'restored.by.name'))
+  })
 })
 
 describe('collect', () => {

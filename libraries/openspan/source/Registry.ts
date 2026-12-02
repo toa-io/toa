@@ -14,6 +14,7 @@ import { console } from './Console.ts'
 export class Registry {
   readonly #instruments: Instrument[] = []
   readonly #observers: Array<() => void> = []
+  #excluded = new Set<string>()
 
   public counter(name: string, labels?: Labels): Counter {
     return this.#add(new Counter(name, labels))
@@ -35,13 +36,29 @@ export class Registry {
     this.#observers.push(fn)
   }
 
+  /**
+   * Turns off the instruments of these names, replacing whatever was excluded before. An
+   * instrument is declared where the module that records into it is loaded, which is before
+   * any configuration is read, so it is turned off in place rather than replaced: one that is
+   * declared later is born turned off.
+   */
+  public exclude(names: Iterable<string>): void {
+    this.#excluded = new Set(names)
+
+    for (const instrument of this.#instruments)
+      instrument.excluded = this.#excluded.has(instrument.name)
+  }
+
   public collect(): Series[] {
     for (const observer of this.#observers) observer()
 
-    return this.#instruments.flatMap((instrument) => instrument.series())
+    return this.#instruments.flatMap((instrument) =>
+      instrument.excluded ? NONE : instrument.series()
+    )
   }
 
   #add<T extends Instrument>(instrument: T): T {
+    instrument.excluded = this.#excluded.has(instrument.name)
     this.#instruments.push(instrument)
 
     return instrument
@@ -50,6 +67,12 @@ export class Registry {
 
 abstract class Instrument {
   public readonly name: string
+
+  /**
+   * Neither recorded nor collected: an observation returns before reading its labels, so a
+   * metric nobody reads costs a comparison.
+   */
+  public excluded = false
   readonly #keys: string[]
   readonly #values: Array<string[] | null>
 
@@ -118,6 +141,8 @@ export class Counter extends Instrument {
   readonly #points = new Map<string, Point<number>>()
 
   public add(value = 1, labels?: Record<string, unknown>): void {
+    if (this.excluded) return
+
     const key = this.key(labels)
     const point = this.#points.get(key)
 
@@ -139,6 +164,8 @@ export class Gauge extends Instrument {
   readonly #points = new Map<string, Point<number>>()
 
   public set(value: number, labels?: Record<string, unknown>): void {
+    if (this.excluded) return
+
     const key = this.key(labels)
     const point = this.#points.get(key)
 
@@ -148,6 +175,8 @@ export class Gauge extends Instrument {
 
   /** For a level whoever holds it knows only the changes to: one in flight, one no longer. */
   public add(delta: number, labels?: Record<string, unknown>): void {
+    if (this.excluded) return
+
     const key = this.key(labels)
     const point = this.#points.get(key)
 
@@ -180,6 +209,8 @@ export class Histogram extends Instrument {
   }
 
   public record(value: number, labels?: Record<string, unknown>): void {
+    if (this.excluded) return
+
     const key = this.key(labels)
     let point = this.#points.get(key)
 
@@ -226,6 +257,8 @@ export class Histogram extends Instrument {
     return this.#bounds.length
   }
 }
+
+const NONE: Series[] = []
 
 /** What a value outside a label's enumeration, or one the caller did not give, is recorded as. */
 export const UNDECLARED = 'UNDECLARED'

@@ -59,7 +59,8 @@ export class Console {
     if (parent !== undefined && !parent.sampled) {
       const measure = typeof naming === 'string' ? undefined : naming.measure
 
-      if (measure === undefined || !measuring()) return await task!()
+      if (measure === undefined || measure.histogram.excluded || !measuring())
+        return await task!()
 
       return await this.measured(measure, task!)
     }
