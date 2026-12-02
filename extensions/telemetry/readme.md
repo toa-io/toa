@@ -246,6 +246,7 @@ annotation is declared, and nothing leaves the process until an exporter is conf
 telemetry:
   metrics:
     interval: 15000 # collection and export period, the default
+    exclude: [toa.call.inflight] # metrics neither recorded nor exported
     exporters:
       otlp:
         endpoint: http://prometheus:9090/api/v1/otlp # POSTs to {endpoint}/v1/metrics
