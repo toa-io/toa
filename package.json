@@ -41,20 +41,21 @@
     "brace-expansion@^1": "1.1.21",
     "brace-expansion@^2": "2.1.7",
     "brace-expansion@^5": "5.0.12",
-    "glob@^10": "14.0.4",
-    "glob@^11": "14.0.4",
-    "glob@^13": "14.0.4",
+    "glob@^10": "14.0.7",
+    "glob@^11": "14.0.7",
+    "glob@^13": "14.0.7",
     "minimatch@^9": {
       "brace-expansion": "2.1.7"
     },
-    "minimatch@^10": "11.0.5",
+    "minimatch@^10": "11.0.10",
     "ip-address@^10": "10.7.6",
     "pacote": "22.0.0",
     "smol-toml": "1.9.0",
     "uuid": "14.0.2",
     "axios": "1.20.0",
     "handlebars": "4.7.10",
-    "follow-redirects": "1.16.2"
+    "follow-redirects": "1.16.2",
+    "tar": "7.5.24"
   },
   "bin": {
     "toa": "runtime/cli/bin/toa"
