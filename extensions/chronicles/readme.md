@@ -338,6 +338,9 @@ What the agent says the client is, is three columns of its own, by name and with
 | `device`  | `bot`, `tablet`, `mobile` or `desktop`, and `NULL` where there is no agent    |
 
 `bot` is a crawler, a headless browser or a program — what a question of who visits leaves out.
+A client from a network Google publishes for its crawlers and fetchers is a `bot` whatever its
+agent says, as the renderers of its ad and search crawlers send what a phone or a desktop browser
+would.
 Safari on an iPad says it is a Mac, and is a `desktop` running `macOS` here. A version is read from
 `agent` where a question needs one, knowing that browsers freeze what they say of the system:
 Safari on iOS 26 says iOS 18, and Chrome on Android says Android 10.
