@@ -126,6 +126,20 @@ const agents: Array<[string, string | null, string | null, string]> = [
     'Firefox',
     'Android',
     'mobile'
+  ],
+  ['AdsBot-Google (+http://www.google.com/adsbot.html)', null, null, 'bot'],
+  [
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; Mozilla/5.0, Google-AdWords-Express) Chrome/157.0.8103.78 Safari/537.36',
+    'Chrome',
+    null,
+    'bot'
+  ],
+  ['Google-Safety', null, null, 'bot'],
+  [
+    'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.8103.78 Mobile Safari/537.36 (compatible; Mediapartners-Google/2.1; +http://www.google.com/bot.html)',
+    'Chrome',
+    'Android',
+    'bot'
   ]
 ]
 
@@ -137,4 +151,44 @@ it('should tell the browser, the system and the device of what browsers send', (
 it('should tell nothing of no agent', () => {
   assert.deepEqual(classify(undefined), { browser: null, os: null, device: null })
   assert.deepEqual(classify(''), { browser: null, os: null, device: null })
+})
+
+const NEXUS =
+  'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.8103.78 Mobile Safari/537.36'
+
+it("should tell a bot of a client from a crawler's network, whatever its agent says", () => {
+  for (const address of [
+    '66.249.88.17',
+    '64.233.172.5',
+    '66.249.87.200',
+    '2001:4860:4801:10::1'
+  ])
+    assert.deepEqual(
+      classify(NEXUS, address),
+      { browser: 'Chrome', os: 'Android', device: 'bot' },
+      address
+    )
+})
+
+it('should tell what the agent says of a client from any other network', () => {
+  for (const address of [
+    '66.229.242.9',
+    '203.0.113.7',
+    '2001:db8::1',
+    'not an address',
+    null
+  ])
+    assert.deepEqual(
+      classify(NEXUS, address),
+      { browser: 'Chrome', os: 'Android', device: 'mobile' },
+      String(address)
+    )
+})
+
+it("should tell nothing of no agent, from a crawler's network too", () => {
+  assert.deepEqual(classify(null, '66.249.88.17'), {
+    browser: null,
+    os: null,
+    device: null
+  })
 })
