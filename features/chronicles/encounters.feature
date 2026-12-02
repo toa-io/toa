@@ -166,6 +166,25 @@ Feature: What clients send to the log
         device: mobile
       """
 
+  Scenario: A client from a crawler's network is a bot, whatever its agent says
+    When I call `chronicles.encounters.anonymous` with:
+      """yaml
+      input:
+        sent: 1761200002000
+        ip: 66.249.88.17
+        agent: Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.8103.78 Mobile Safari/537.36
+        events:
+          - id: c1
+            name: page_viewed
+            time: 1761200000000
+      """
+    Then the chronicles answer "SELECT browser, os, device FROM encounters" within 30 seconds:
+      """yaml
+      - browser: Chrome
+        os: Android
+        device: bot
+      """
+
   Scenario: A client that says nothing of itself
     When I call `chronicles.encounters.anonymous` with:
       """yaml

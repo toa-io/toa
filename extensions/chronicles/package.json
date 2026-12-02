@@ -28,7 +28,8 @@
     "!**/.env*"
   ],
   "scripts": {
-    "transpile": "tsc"
+    "transpile": "tsc",
+    "crawlers": "node crawlers.mjs && oxfmt source/crawlers.ts"
   },
   "dependencies": {
     "@toa.io/core": "1.0.0-alpha.348",

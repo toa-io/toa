@@ -58,7 +58,7 @@ export class Client extends Connector {
     const from = typeof country === 'string' ? country : null
     const page = typeof origin === 'string' ? origin : null
     const client = typeof agent === 'string' ? agent : null
-    const { browser, os, device } = classify(client)
+    const { browser, os, device } = classify(client, ip)
 
     const encounters = batch.events.map((event): Encounter => ({
       id: event.id,
