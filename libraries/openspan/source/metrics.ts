@@ -21,6 +21,8 @@ import type { OtlpMetricsOptions } from './OtlpMetrics.ts'
 export function metrics(options?: MetricsOptions): void {
   stop()
 
+  state.registry.exclude(options?.exclude ?? [])
+
   if (options === undefined) {
     metering(null)
 
@@ -100,6 +102,9 @@ export interface MetricsOptions {
 
   /** what the process instruments are named under, e.g. `toa` for `toa.process.memory` */
   prefix?: string
+
+  /** names of the instruments that are neither recorded nor collected */
+  exclude?: string[]
 
   exporters?: MetersConfig
 }

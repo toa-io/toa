@@ -172,6 +172,31 @@ Feature: Telemetry
       currency: UNDECLARED
       """
 
+  Scenario: An excluded metric is not recorded
+    Given metrics are configured with:
+      """yaml
+      exclude:
+        - toa.operation.duration
+        - default.telemetry.conversions
+      """
+    And I boot `telemetry` component
+    When I invoke `convert` with:
+      """yaml
+      input:
+        amount: 10
+        currency: EUR
+      """
+    Then the reply is received:
+      """yaml
+      10
+      """
+    And the metric `toa.operation.duration` is not recorded
+    And the metric `default.telemetry.conversions` is not recorded
+    And the metric `toa.operation.inflight` is recorded with:
+      """yaml
+      component: default.telemetry
+      """
+
   Scenario: Trace propagation over remote calls
     Given I compose components:
       | math.calculations |
@@ -376,6 +401,38 @@ Feature: Telemetry
     Then exporting deployment fails with:
       """
       telemetry.metrics.exporters.otlp.endpoint is required
+      """
+
+  Scenario: Excluded metrics annotations
+    Given I have a component `telemetry`
+    And I have a context with:
+      """yaml
+      telemetry:
+        metrics:
+          exclude: [toa.call.inflight, toa.storage.query.duration]
+          exclude@staging: [toa.call.inflight]
+      """
+    When I export deployment for staging
+    Then exported values should contain:
+      """
+      compositions:
+        - name: default-telemetry
+          variables:
+            - name: TOA_TELEMETRY_METRICS
+              value: '{"exclude":["toa.call.inflight"]}'
+      """
+
+  Scenario: Excluded metrics annotations are validated
+    Given I have a component `telemetry`
+    And I have a context with:
+      """yaml
+      telemetry:
+        metrics:
+          exclude: toa.call.inflight
+      """
+    Then exporting deployment fails with:
+      """
+      telemetry.metrics.exclude must be a list of metric names
       """
 
   Scenario: Logs without annotations
