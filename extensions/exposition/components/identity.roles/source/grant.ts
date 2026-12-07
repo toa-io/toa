@@ -1,13 +1,15 @@
+import { covers } from './lib/covers.ts'
 import type { Entity } from './lib/Entity.ts'
 
 export async function transition(input: Input, entry: Entity): Promise<Entity | Error> {
   if (input.grantor === undefined) return Object.assign(entry, input)
 
-  // a manager grants any role; a delegate grants within its own scopes, and never the
-  // right to grant
+  // a manager grants any role; a delegate grants within its own scopes and its own id, and
+  // never the right to grant
   if (
     !within(MANAGEMENT, input.grantor.roles) &&
-    (!within(input.role, input.grantor.roles) || within(input.role, [MANAGEMENT]))
+    (!covers(input.grantor.id, input.grantor.roles, input.role) ||
+      within(input.role, [MANAGEMENT]))
   )
     return ERR_INACCESSIBLE_SCOPE
 

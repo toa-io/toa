@@ -61,6 +61,9 @@ Authorization: ...
 For this request access will be granted if the resolved Identity value
 is `87480f2bd88048518c529d7957475ecd`.
 
+A token [issued with scopes](components.md#custom-tokens) is not granted access by `id`, whichever
+identity the route names: it reaches only what its scopes cover.
+
 ### `role`
 
 Grants access if resolved Identity has a role covering the scope the directive's value names, or
@@ -83,6 +86,22 @@ The `role` directive can be used with a placeholder in the route.
 /:org-id:
   role: app:{org-id}:moderator
 ```
+
+#### Parts of one identity's resources
+
+An identity's own id is a scope it holds without it being granted: a token of the identity may be
+issued with `<id>` or any scope under it. Resources of one identity are guarded per part with `id`
+for the identity itself and a role under its id for a token narrowed to some of them:
+
+```yaml
+/notes/:identity/:folder:
+  id: identity
+  role: '{identity}:folders:{folder}'
+```
+
+A token issued with `scopes: [<id>:folders:<a>]` reaches folder `a`, and none of the others.
+One issued with `<id>:folders` reaches every folder, the ones made later included. The identity's
+own id is not listed among its [roles](components.md#roles).
 
 ### `claims`
 

@@ -51,6 +51,11 @@ operations:
               type: array
               items:
                 type: string
+            scopes:
+              description: What a token narrowed to scopes acts by, in place of the roles
+              type: array
+              items:
+                type: string
           additionalProperties: true
           type: object
       type: object
@@ -59,8 +64,6 @@ operations:
         - identity
     output:
       type: string
-    errors:
-      - INACCESSIBLE_SCOPE
   decrypt:
     input:
       type: string
@@ -76,6 +79,11 @@ operations:
             id:
               type: string
             roles:
+              type: array
+              items:
+                type: string
+            scopes:
+              description: What a token narrowed to scopes acts by, in place of the roles
               type: array
               items:
                 type: string
@@ -121,6 +129,11 @@ operations:
             id:
               type: string
             roles:
+              type: array
+              items:
+                type: string
+            scopes:
+              description: What a token narrowed to scopes acts by, in place of the roles
               type: array
               items:
                 type: string

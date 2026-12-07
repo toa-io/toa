@@ -33,6 +33,8 @@ export type EncryptInput = {
   identity: {
     id: string
     roles: string[]
+    /** What a token narrowed to scopes acts by, in place of the roles */
+    scopes?: string[]
     [key: string]: unknown
   }
 }
@@ -47,6 +49,8 @@ export type DecryptOutput = {
   identity: {
     id: string
     roles: string[]
+    /** What a token narrowed to scopes acts by, in place of the roles */
+    scopes?: string[]
     [key: string]: unknown
   }
   iat: string
@@ -68,6 +72,8 @@ export type AuthenticateOutput = {
   identity: {
     id: string
     roles: string[]
+    /** What a token narrowed to scopes acts by, in place of the roles */
+    scopes?: string[]
     [key: string]: unknown
   }
   refresh: boolean
@@ -93,7 +99,7 @@ export type IssueOutput = {
 export type RevokeOutput = null
 
 export interface Component {
-  encrypt: (request: { input: EncryptInput, entity?: Partial<Entity>, task?: boolean }) => Promise<EncryptOutput | CodedError<"INACCESSIBLE_SCOPE">>
+  encrypt: (request: { input: EncryptInput, entity?: Partial<Entity>, task?: boolean }) => Promise<EncryptOutput>
   decrypt: (request: { input: DecryptInput, task?: boolean }) => Promise<DecryptOutput | CodedError<"INVALID_TOKEN" | "INVALID_KEY" | "FORGED_KEY" | "REVOKED_KEY">>
   authenticate: (request: { input: AuthenticateInput, task?: boolean }) => Promise<AuthenticateOutput | CodedError<"UNRECOGNIZED" | "AUTHORITY_MISMATCH" | "TOKEN_REVOKED" | "UNREFRESHABLE" | "INVALID_TOKEN" | "INVALID_KEY" | "FORGED_KEY" | "REVOKED_KEY">>
   issue: (request: { input: IssueInput, entity?: Partial<Entity>, task?: boolean }) => Promise<IssueOutput | CodedError<"INACCESSIBLE_SCOPE">>

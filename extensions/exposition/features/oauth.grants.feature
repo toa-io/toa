@@ -181,6 +181,48 @@ Feature: Authorization code flow
       www-authenticate: Bearer resource_metadata="https://nex.toa.io/.well-known/oauth-protected-resource"
       """
 
+  Scenario: A grant narrowed to a part of what the user has
+    The consent page asks for scopes under the user's id, which no role of theirs has to cover.
+
+    When the following request is received:
+      """
+      POST /identity/grants/efe3a65ebbee47ed95a73edd911ea328/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Basic ZGV2ZWxvcGVyOnNlY3JldA==
+      content-type: application/yaml
+      accept: application/yaml
+
+      client: ${{ client }}
+      redirect: https://claude.ai/api/mcp/auth_callback
+      challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+      method: S256
+      scope: [efe3a65ebbee47ed95a73edd911ea328:pots:kettles]
+      resource:
+        - https://nex.toa.io/.mcp
+      """
+    Then the following reply is sent:
+      """
+      201 Created
+
+      code: ${{ narrowed }}
+      """
+    When the following request is received:
+      """
+      POST /identity/grants/ HTTP/1.1
+      host: nex.toa.io
+      content-type: application/x-www-form-urlencoded
+      accept: application/yaml
+
+      grant_type=authorization_code&code=${{ narrowed }}&code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      token_type: Bearer
+      scope: efe3a65ebbee47ed95a73edd911ea328:pots:kettles
+      """
+
   Scenario: A code is spent once
     When the following request is received:
       """

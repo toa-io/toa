@@ -178,7 +178,11 @@ as `scope`. It is presented as `Bearer`, which `identity.federation` also answer
 [Bearer scheme](identity.md#bearer-scheme).
 
 A `scope` a client asks for is not checked against `scopes_supported`: it is granted if a role
-of the consenting identity covers it, and refused as `invalid_scope` otherwise. What is advertised
+of the consenting identity covers it, or it lies within that identity's id, and refused as
+`invalid_scope` otherwise. A consent page that lets the user choose what to share asks for scopes
+under the identity's id, which routes require with a
+[role template](access.md#parts-of-one-identitys-resources). A token issued with scopes acts by
+them alone: [`id`](access.md#id) does not admit it. What is advertised
 says what an application means to offer, not what the server will refuse.
 
 ## Audience

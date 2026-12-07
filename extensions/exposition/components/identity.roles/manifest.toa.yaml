@@ -37,6 +37,22 @@ operations:
         - role
     errors:
       - INACCESSIBLE_SCOPE
+  # whether each of the scopes may be issued to a token of the identity: within one of its roles,
+  # or within its own id
+  covers:
+    input:
+      type: object
+      properties:
+        identity: *identity
+        scopes:
+          type: array
+          items:
+            type: string
+      required:
+        - identity
+        - scopes
+    output:
+      type: boolean
   list:
     output:
       type: array
