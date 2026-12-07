@@ -1,4 +1,4 @@
-import { hold, identify } from './lib/index.ts'
+import { hold } from './lib/index.ts'
 import type { Maybe } from '@toa.io/core/types'
 import type { Operation } from '@toa.io/bridges.node'
 import type { Context } from './lib/index.ts'
@@ -46,13 +46,8 @@ export class Effect implements Operation {
     // token's `aud` — the entry it may be presented at, see documentation/oauth.md
     const resource = input.resource ?? []
 
-    const grant = await this.context.local.transit({
-      query: { id: identify(authority, identity, input.client) },
-      input: { authority, identity, client: input.client, scope, resource }
-    })
-
-    if (grant instanceof Error) return grant
-
+    // the grant is recorded once the code is exchanged: until then nothing acts for the user,
+    // and a consent given again must not change what a grant in force says it allows
     const code = await hold(
       authority,
       {

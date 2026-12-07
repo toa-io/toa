@@ -156,11 +156,19 @@ A code is valid for `identity.grants.lifetime` seconds, 60 by default. A token i
 
 ## Grants
 
-A grant is what a user allowed a client. One is held per identity per client.
+A grant is what a user allowed a client. One is held per identity per client. It is in force from
+the first exchange of a code the user consented to, until the user takes it back.
 
-`GET /identity/grants/:identity/` lists them. `DELETE /identity/grants/:identity/:id/` revokes one,
-which disables the key its token was issued under: the token stops being one within
-`identity.tokens.cache.ttl`.
+`GET /identity/grants/:identity/` lists the grants in force: a consent the client never exchanged
+is not one, and a grant taken back is not listed. Each lists what the latest exchange allowed.
+
+`DELETE /identity/grants/:identity/:id/` takes one back. Every token the grant gave stops being one
+within `identity.tokens.cache.ttl`: a client that connected twice, from two machines of the same
+user, loses both. Of one grant the 32 latest tokens are kept revocable; a 33rd connection ends the
+oldest token.
+
+A consent exchanged after the grant was taken back puts it in force again, with the new token
+alone.
 
 ## Tokens
 
