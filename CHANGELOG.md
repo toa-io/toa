@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.351](https://github.com/toa-io/toa/compare/v1.0.0-alpha.350...v1.0.0-alpha.351) (2026-12-07)
+
+### Features
+
+* **exposition:** a token narrowed to scopes acts by them alone ([e83042c](https://github.com/toa-io/toa/commit/e83042c0a351bc29b83899d1dcf385d762aab431))
+
+
 # [1.0.0-alpha.350](https://github.com/toa-io/toa/compare/v1.0.0-alpha.349...v1.0.0-alpha.350) (2026-12-07)
 
 ### Bug Fixes
