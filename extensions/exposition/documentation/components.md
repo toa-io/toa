@@ -328,8 +328,11 @@ token: <token>
   The value of `0` means the token will not expire, which is supported, but
   **strongly not recommended** for production environments.
 - `label`: Required human-readable name used when listing and revoking issued tokens.
-- `scopes`: Issued token will act as an Identity with the specified [roles](access.md#roles) in
-  place of its own. Each must be a scope a role of the Identity covers, or the token is not issued.
+- `scopes`: Issued token will act with the specified [scopes](access.md#roles) in place of the
+  Identity's roles, and with nothing else: the [`id`](access.md#id) directive does not admit it.
+  Each must be a scope a role of the Identity covers, or one within the Identity's own id
+  (see [parts of one identity's resources](access.md#parts-of-one-identitys-resources)), or the
+  token is not issued.
 - `permissions`: Issued token will have permissions to access only specified resources and methods.
   Supports [glob patterns](https://www.gnu.org/software/bash/manual/html_node/Pattern-Matching.html)
   and a wildcard method.
@@ -558,7 +561,7 @@ role: string
 To assign arbitrary roles, the `system:identity:roles` role is required.
 
 An Identity having `system:identity:roles:delegation` role can delegate roles its own roles cover
-(see [Role Hierarchies](access.md#hierarchies)), except roles within the `system:identity:roles`
+(see [Role Hierarchies](access.md#hierarchies)) and roles within its own id, except roles within the `system:identity:roles`
 scope: the right to delegate is not delegated.
 
 ### `/identity/roles/:id/:role/`

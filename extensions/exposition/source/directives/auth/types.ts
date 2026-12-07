@@ -42,6 +42,11 @@ export interface Directive {
 export interface Identity {
   readonly id: string
   roles?: string[]
+  /**
+   * What a token narrowed to scopes acts by, in place of the roles, which it carries empty.
+   * `id` does not admit it.
+   */
+  scopes?: string[]
   permissions?: Record<string, string[]>
   /**
    * Resource URIs this credential may be presented at. Absent on a session token.
