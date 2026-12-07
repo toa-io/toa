@@ -58,7 +58,7 @@ export class Effect implements Operation {
     // the key the token was issued under, so revoking the grant revokes the token. The token
     // is already out, so a grant that fails to record it is logged rather than unwound — it
     // costs the user the ability to revoke, and refusing here would cost them the token too
-    const grant = await this.context.local.transit({
+    const grant = await this.context.local.record({
       query: { id: identify(authority, code.identity, code.client) },
       input: {
         authority,

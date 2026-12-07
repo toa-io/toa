@@ -1,7 +1,47 @@
 import assert from 'node:assert'
-import { Then } from '@cucumber/cucumber'
+import { After, Given, Then } from '@cucumber/cucumber'
 import { load as parse } from 'js-yaml'
-import { registry } from 'openspan'
+import { metrics, registry } from 'openspan'
+import { environment } from '@toa.io/generic'
+
+/**
+ * The extension configures metrics once, when it is constructed, so a scenario configures the
+ * process directly — and gives the configuration back after.
+ */
+Given(
+  'metrics are configured with:',
+  /**
+   * @param {string} yaml
+   * @this {{ metrics?: boolean }}
+   */
+  function (yaml) {
+    metrics(/** @type {import('openspan').MetricsOptions} */ (parse(yaml)))
+    this.metrics = true
+  }
+)
+
+After(
+  /** @this {{ metrics?: boolean }} */
+  function () {
+    if (this.metrics !== true) return
+
+    const env = environment.get('TOA_TELEMETRY_METRICS')
+
+    metrics(env === undefined ? undefined : JSON.parse(env))
+  }
+)
+
+Then(
+  'the metric {label} is not recorded',
+  /** @param {string} name */
+  function (name) {
+    const series = registry()
+      .collect()
+      .filter((one) => one.name === name)
+
+    assert.equal(series.length, 0, `Metric '${name}' is recorded`)
+  }
+)
 
 /**
  * The registry is the process's own, and a scenario boots the composition in this process — so

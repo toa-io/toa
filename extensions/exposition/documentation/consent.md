@@ -97,5 +97,5 @@ A redirect that was not registered must not be redirected to; the page states th
 
 ## Consent is asked every time
 
-A grant is recorded, and `GET /identity/grants/:identity/` lists what a user allowed, but it is
-not consulted to skip this page.
+A grant is recorded once the client exchanges its code, and `GET /identity/grants/:identity/` lists
+the grants in force, but it is not consulted to skip this page.

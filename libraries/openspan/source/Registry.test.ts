@@ -187,3 +187,62 @@ describe('collect', () => {
     assert.strictEqual(registry.collect().length, 3)
   })
 })
+
+describe('exclude', () => {
+  it('should yield no series of an excluded instrument', () => {
+    const conversions = registry.counter('conversions')
+    const orders = registry.counter('orders')
+
+    registry.exclude(['conversions'])
+    conversions.add(1)
+    orders.add(1)
+
+    const series = registry.collect()
+
+    assert.strictEqual(find(series, 'conversions'), undefined)
+    assert.strictEqual(find(series, 'orders')?.value, 1)
+  })
+
+  it('should exclude an instrument declared after', () => {
+    registry.exclude(['backlog'])
+
+    registry.gauge('backlog').set(1)
+
+    assert.strictEqual(find(registry.collect(), 'backlog'), undefined)
+  })
+
+  it('should record nothing into an excluded instrument', () => {
+    const orders = registry.histogram('orders', { buckets: [1] }, { channel: ['web'] })
+    const warn = mock.method(console, 'warn', () => undefined)
+
+    registry.exclude(['orders'])
+    orders.record(1, { channel: 'app' })
+    registry.exclude([])
+
+    assert.strictEqual(
+      find(registry.collect(), 'orders', { channel: 'UNDECLARED' }),
+      undefined
+    )
+    assert.strictEqual(warn.mock.callCount(), 0)
+
+    warn.mock.restore()
+  })
+
+  it('should measure again once no longer excluded', () => {
+    const conversions = registry.counter('conversions')
+
+    registry.exclude(['conversions'])
+    registry.exclude([])
+    conversions.add(1)
+
+    assert.strictEqual(find(registry.collect(), 'conversions')?.value, 1)
+  })
+
+  it('should report whether an instrument is excluded', () => {
+    const conversions = registry.counter('conversions')
+
+    registry.exclude(['conversions'])
+
+    assert.strictEqual(conversions.excluded, true)
+  })
+})

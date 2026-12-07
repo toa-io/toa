@@ -11,6 +11,7 @@ annotation is declared, and nothing leaves the process until an exporter is conf
 telemetry:
   metrics:
     interval: 15000 # collection and export period, milliseconds
+    exclude: [toa.call.inflight, toa.storage.query.duration] # metrics not measured
     exporters:
       otlp:
         endpoint: http://prometheus:9090/api/v1/otlp # POSTs to {endpoint}/v1/metrics
@@ -21,6 +22,7 @@ telemetry:
 |             |                                                                               |
 | ----------- | ----------------------------------------------------------------------------- |
 | `interval`  | milliseconds between collections, and so between exports. Defaults to `15000` |
+| `exclude`   | names of metrics that are neither recorded nor exported                       |
 | `exporters` | where series are sent. Without it nothing is measured                         |
 | `timeout`   | request timeout in milliseconds. Defaults to `5000`                           |
 | `cooldown`  | milliseconds to drop series for after a failed export. Defaults to `30000`    |
@@ -30,6 +32,14 @@ Counters and histograms are cumulative from process start. Every series carries
 
 A missing or unavailable endpoint is reported with a single warning and series are dropped until it
 recovers, so neither throughput nor shutdown is delayed by the absence of the backend.
+
+A metric named in `exclude` has no series: recording into it does nothing and costs nothing, and
+it is not exported. A name is matched whole, and may be any metric — one of
+[what the runtime records](#what-the-runtime-records), a process metric, or one a component
+declares, which its operations still record into without an error. A name that matches nothing is
+ignored, so one list serves every process of the Context. Exclude what the deployment does not
+read: a backend charges for every series it receives. `exclude@<environment>` sets the list for one
+environment.
 
 Sampling does not apply. `telemetry.traces.sample` changes which traces are recorded and changes
 nothing about a metric.

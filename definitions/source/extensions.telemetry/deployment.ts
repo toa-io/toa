@@ -86,11 +86,15 @@ function addTracesVariables(annotation: TracesAnnotation, variables: Variables):
 }
 
 function addMetricsVariables(annotation: MetricsAnnotation, variables: Variables): void {
-  const { interval, exporters } = annotation
+  const { interval, exclude, exporters } = annotation
 
   if (interval !== undefined)
     if (!(typeof interval === 'number' && interval > 0))
       throw new Error('telemetry.metrics.interval must be a positive number')
+
+  if (exclude !== undefined)
+    if (!(Array.isArray(exclude) && exclude.every((name) => typeof name === 'string')))
+      throw new Error('telemetry.metrics.exclude must be a list of metric names')
 
   if (exporters?.otlp !== undefined)
     if (typeof exporters.otlp.endpoint !== 'string')
@@ -98,7 +102,7 @@ function addMetricsVariables(annotation: MetricsAnnotation, variables: Variables
 
   variables.global.push({
     name: METRICS_ENV,
-    value: JSON.stringify({ interval, exporters })
+    value: JSON.stringify({ interval, exclude, exporters })
   })
 }
 
@@ -122,5 +126,6 @@ interface TracesAnnotation {
 
 interface MetricsAnnotation {
   interval?: number
+  exclude?: string[]
   exporters?: MetersConfig
 }
