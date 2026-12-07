@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.350](https://github.com/toa-io/toa/compare/v1.0.0-alpha.349...v1.0.0-alpha.350) (2026-12-07)
+
+### Bug Fixes
+
+* **deps:** upgrade dependencies with open security advisories ([e4476ef](https://github.com/toa-io/toa/commit/e4476ef2871417051b230f2edc30fc76ed962790))
+
+
 # [1.0.0-alpha.349](https://github.com/toa-io/toa/compare/v1.0.0-alpha.348...v1.0.0-alpha.349) (2026-12-02)
 
 **Note:** Version bump only for package @toa.io/extensions.configuration

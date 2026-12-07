@@ -1,6 +1,6 @@
 {
   "name": "@toa.io/extensions.stash",
-  "version": "1.0.0-alpha.349",
+  "version": "1.0.0-alpha.350",
   "type": "module",
   "description": "Toa Stash",
   "author": "temich <tema.gurtovoy@gmail.com>",
@@ -25,13 +25,13 @@
     "!**/.env*"
   ],
   "dependencies": {
-    "@toa.io/core": "1.0.0-alpha.348",
-    "@toa.io/definitions": "1.0.0-alpha.349",
+    "@toa.io/core": "1.0.0-alpha.350",
+    "@toa.io/definitions": "1.0.0-alpha.350",
     "@toa.io/generic": "1.0.0-alpha.332",
     "@toa.io/pointer": "1.0.0-alpha.332",
     "ioredis": "6.1.1",
     "msgpackr": "2.1.4",
-    "openspan": "1.0.0-alpha.330"
+    "openspan": "1.0.0-alpha.350"
   },
   "scripts": {
     "transpile": "tsc"

@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.350](https://github.com/toa-io/toa/compare/v1.0.0-alpha.349...v1.0.0-alpha.350) (2026-12-07)
+
+### Features
+
+* **telemetry:** exclude metrics by name in telemetry.metrics.exclude ([4b885bf](https://github.com/toa-io/toa/commit/4b885bf58a76bdd0d2b698daad18582f3fd01679))
+
+
 # [1.0.0-alpha.349](https://github.com/toa-io/toa/compare/v1.0.0-alpha.348...v1.0.0-alpha.349) (2026-12-02)
 
 **Note:** Version bump only for package @toa.io/definitions
