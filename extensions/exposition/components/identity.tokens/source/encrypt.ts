@@ -20,15 +20,17 @@ export class Effect implements Operation {
   public async execute(input: EncryptInput): Promise<Maybe<string>> {
     const { EncryptJWT } = await load()
 
-    if (input.scopes?.some((scope) => !within(scope, input.identity.roles)) === true)
-      return ERR_INACCESSIBLE_SCOPE
-
     const lifetime = input.lifetime === undefined ? this.lifetime : input.lifetime * 1000
 
-    const identity: Identity = {
-      id: input.identity.id,
-      roles: input.scopes ?? input.identity.roles
-    }
+    // whether the scopes may be issued is `issue`'s to ask `identity.roles`. A token narrowed to
+    // scopes carries them beside empty roles: absent roles are read again from storage, which
+    // would give the token every role of the identity, while empty ones give it none
+    const scopes = input.scopes ?? input.identity.scopes
+
+    const identity: Identity =
+      scopes === undefined
+        ? { id: input.identity.id, roles: input.identity.roles }
+        : { id: input.identity.id, roles: [], scopes }
 
     const permissions = input.permissions ?? input.identity.permissions
 
@@ -51,9 +53,3 @@ export class Effect implements Operation {
     return await token.encrypt(jweKey(key.key))
   }
 }
-
-function within(scope: string, roles: string[]): boolean {
-  return roles.some((role) => role === scope || scope.startsWith(role + ':'))
-}
-
-const ERR_INACCESSIBLE_SCOPE = new Error('INACCESSIBLE_SCOPE')

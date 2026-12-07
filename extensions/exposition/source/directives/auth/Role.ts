@@ -53,7 +53,7 @@ export class Role implements Directive {
 
     identity.roles ??= await Role.get(identity, this.discovery)
 
-    return this.match(identity.roles, parameters)
+    return this.match(held(identity), parameters)
   }
 
   /** A role naming a route variable cannot be told from a description, which has no values. */
@@ -64,7 +64,7 @@ export class Role implements Directive {
 
     identity.roles ??= await Role.get(identity, this.discovery)
 
-    return this.match(identity.roles, [])
+    return this.match(held(identity), [])
   }
 
   private match(roles: string[], parameters: Parameter[]): boolean {
@@ -93,6 +93,13 @@ export class Role implements Directive {
       })
     )
   }
+}
+
+/** The roles of the identity, and the scopes a token of it was narrowed to. */
+function held(identity: Identity): string[] {
+  return identity.scopes === undefined
+    ? identity.roles!
+    : [...identity.roles!, ...identity.scopes]
 }
 
 /** The scope of what an application runs on, as opposed to what it serves. */

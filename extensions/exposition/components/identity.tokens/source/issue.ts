@@ -23,6 +23,25 @@ export class Effect implements Operation {
     const expires =
       lifetime === 0 ? undefined : new Date(Date.now() + lifetime * 1000).getTime()
 
+    const { authority, scopes, permissions, audience } = input
+
+    // a token narrowed to scopes acts by them alone, so the roles of the identity are not read
+    let identity: Identity
+
+    if (scopes === undefined)
+      identity = {
+        id: input.identity,
+        roles: await this.roles.list({
+          query: {
+            criteria: `identity==${quote(input.identity)}`,
+            limit: 1024
+          }
+        })
+      }
+    else if (await this.roles.covers({ input: { identity: input.identity, scopes } }))
+      identity = { id: input.identity, roles: [] }
+    else return ERR_INACCESSIBLE_SCOPE
+
     const key = await this.keys.create({
       input: {
         identity: input.identity,
@@ -30,20 +49,6 @@ export class Effect implements Operation {
         expires
       }
     })
-
-    const roles = await this.roles.list({
-      query: {
-        criteria: `identity==${quote(input.identity)}`,
-        limit: 1024
-      }
-    })
-
-    const identity: Identity = {
-      id: input.identity,
-      roles
-    }
-
-    const { authority, scopes, permissions, audience } = input
 
     const token = await this.encrypt({
       input: {
@@ -57,8 +62,6 @@ export class Effect implements Operation {
       }
     })
 
-    if (token instanceof Error) return token
-
     return {
       kid: key.id,
       // technically, the token expires some time later
@@ -67,6 +70,8 @@ export class Effect implements Operation {
     }
   }
 }
+
+const ERR_INACCESSIBLE_SCOPE = new Error('INACCESSIBLE_SCOPE')
 
 interface Input {
   authority: string

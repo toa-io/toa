@@ -28,7 +28,8 @@ export class Id implements Directive {
     _: unknown,
     parameters: Parameter[]
   ): boolean {
-    if (identity === null) return false
+    // a token narrowed to scopes reaches what they cover, and not everything of its identity
+    if (identity === null || identity.scopes !== undefined) return false
 
     const parameter = parameters.find((parameter) => parameter.name === this.parameter)
 

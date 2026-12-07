@@ -58,6 +58,9 @@ export interface Context {
         list: (request: {
           query: { criteria: string; limit?: number }
         }) => Promise<string[]>
+        covers: (request: {
+          input: { identity: string; scopes: string[] }
+        }) => Promise<boolean>
       }
     }
   }
