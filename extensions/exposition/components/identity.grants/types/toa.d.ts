@@ -15,7 +15,9 @@ export interface Entity {
   resource?: string[]
   /** The identity.keys record backing the access token, revoked with the grant */
   kid?: string
-  revokedAt?: number
+  /** The identity.keys records of every token the grant gave, revoked with it */
+  kids?: string[]
+  revokedAt?: number | null
   id: string
   VERSION: number
   CREATED: number
@@ -33,6 +35,15 @@ export type TransitInput = {
   scope?: string[]
   resource?: string[]
   kid?: string
+}
+
+export type RecordInput = {
+  authority: string
+  identity: string
+  client: string
+  scope: string[]
+  resource: string[]
+  kid: string
 }
 
 export type AuthorizeInput = {
@@ -91,6 +102,7 @@ export type RevokeOutput = null
 
 export interface Component {
   transit: (request: { input: TransitInput, query?: Query<Entity>, task?: boolean }) => Promise<Entity>
+  record: (request: { input: RecordInput, query: Query<Entity>, task?: boolean }) => Promise<unknown>
   authorize: (request: { input: AuthorizeInput, entity?: Partial<Entity>, task?: boolean }) => Promise<AuthorizeOutput>
   exchange: (request: { input: ExchangeInput, entity?: Partial<Entity>, task?: boolean }) => Promise<ExchangeOutput>
   list: (request: { input: ListInput, task?: boolean }) => Promise<unknown>

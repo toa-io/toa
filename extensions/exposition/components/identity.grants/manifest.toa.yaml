@@ -23,8 +23,13 @@ entity:
     kid:
       description: The identity.keys record backing the access token, revoked with the grant
       type: string
+    kids:
+      description: The identity.keys records of every token the grant gave, revoked with it
+      type: array
+      items:
+        type: string
     revokedAt:
-      type: integer
+      type: [integer, 'null']
   required:
     - authority
     - identity
@@ -56,6 +61,36 @@ operations:
         - authority
         - identity
         - client
+
+  record:
+    concurrency: retry
+    query: true
+    input:
+      type: object
+      properties:
+        authority:
+          type: string
+        identity:
+          type: string
+        client:
+          type: string
+        scope:
+          type: array
+          items:
+            type: string
+        resource:
+          type: array
+          items:
+            type: string
+        kid:
+          type: string
+      required:
+        - authority
+        - identity
+        - client
+        - scope
+        - resource
+        - kid
 
   authorize:
     query: false

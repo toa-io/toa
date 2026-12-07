@@ -357,3 +357,293 @@ Feature: Authorization code flow
       """
       204 No Content
       """
+    # a grant taken back is no longer one the user has given
+    When the following request is received:
+      """
+      GET /identity/grants/efe3a65ebbee47ed95a73edd911ea328/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Basic ZGV2ZWxvcGVyOnNlY3JldA==
+      accept: application/yaml
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+      """
+    And the reply does not contain:
+      """
+      ${{ client }}
+      """
+
+  Scenario: A consent never exchanged for a token is not a grant
+    The user agreed, but the client never came for its token: nothing acts for the user.
+    When the following request is received:
+      """
+      GET /identity/grants/efe3a65ebbee47ed95a73edd911ea328/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Basic ZGV2ZWxvcGVyOnNlY3JldA==
+      accept: application/yaml
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+      """
+    And the reply does not contain:
+      """
+      ${{ client }}
+      """
+
+  Scenario: Taking back stops every token the grant gave
+    A client that connects twice — from two machines of the same user — holds two tokens under
+    one grant. Taking the grant back stops both.
+    Given the `identity.tokens` configuration:
+      """yaml
+      cache:
+        ttl: 1
+      """
+    When the following request is received:
+      """
+      POST /identity/grants/ HTTP/1.1
+      host: nex.toa.io
+      content-type: application/x-www-form-urlencoded
+      accept: application/yaml
+
+      grant_type=authorization_code&code=${{ code }}&code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      access_token: ${{ first }}
+      """
+    When the following request is received:
+      """
+      POST /identity/grants/efe3a65ebbee47ed95a73edd911ea328/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Basic ZGV2ZWxvcGVyOnNlY3JldA==
+      content-type: application/yaml
+      accept: application/yaml
+
+      client: ${{ client }}
+      redirect: https://claude.ai/api/mcp/auth_callback
+      challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+      method: S256
+      resource:
+        - https://nex.toa.io/.mcp
+      """
+    Then the following reply is sent:
+      """
+      201 Created
+
+      code: ${{ again }}
+      """
+    When the following request is received:
+      """
+      POST /identity/grants/ HTTP/1.1
+      host: nex.toa.io
+      content-type: application/x-www-form-urlencoded
+      accept: application/yaml
+
+      grant_type=authorization_code&code=${{ again }}&code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      access_token: ${{ second }}
+      """
+    When the following request is received:
+      """
+      GET /identity/grants/efe3a65ebbee47ed95a73edd911ea328/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Basic ZGV2ZWxvcGVyOnNlY3JldA==
+      accept: application/yaml
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      - CREATED: ${{ grant.created }}
+        client: ${{ client }}
+        id: ${{ grant }}
+      """
+    When the following request is received:
+      """
+      POST /.mcp HTTP/1.1
+      host: nex.toa.io
+      authorization: Bearer ${{ first }}
+      accept: application/yaml
+      content-type: application/json
+
+      {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+      """
+    When the following request is received:
+      """
+      DELETE /identity/grants/efe3a65ebbee47ed95a73edd911ea328/${{ grant }}/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Basic ZGV2ZWxvcGVyOnNlY3JldA==
+      """
+    Then the following reply is sent:
+      """
+      204 No Content
+      """
+    # the runtime forgets the key after `cache.ttl`
+    Then after 1.5 seconds
+    When the following request is received:
+      """
+      POST /.mcp HTTP/1.1
+      host: nex.toa.io
+      authorization: Bearer ${{ first }}
+      accept: application/yaml
+      content-type: application/json
+
+      {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+      """
+    Then the following reply is sent:
+      """
+      401 Unauthorized
+      """
+    When the following request is received:
+      """
+      POST /.mcp HTTP/1.1
+      host: nex.toa.io
+      authorization: Bearer ${{ second }}
+      accept: application/yaml
+      content-type: application/json
+
+      {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+      """
+    Then the following reply is sent:
+      """
+      401 Unauthorized
+      """
+
+  Scenario: Allowed again after it was taken back
+    Given the `identity.tokens` configuration:
+      """yaml
+      cache:
+        ttl: 1
+      """
+    When the following request is received:
+      """
+      POST /identity/grants/ HTTP/1.1
+      host: nex.toa.io
+      content-type: application/x-www-form-urlencoded
+      accept: application/yaml
+
+      grant_type=authorization_code&code=${{ code }}&code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      access_token: ${{ first }}
+      """
+    When the following request is received:
+      """
+      GET /identity/grants/efe3a65ebbee47ed95a73edd911ea328/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Basic ZGV2ZWxvcGVyOnNlY3JldA==
+      accept: application/yaml
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      - CREATED: ${{ grant.created }}
+        client: ${{ client }}
+        id: ${{ grant }}
+      """
+    When the following request is received:
+      """
+      DELETE /identity/grants/efe3a65ebbee47ed95a73edd911ea328/${{ grant }}/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Basic ZGV2ZWxvcGVyOnNlY3JldA==
+      """
+    Then the following reply is sent:
+      """
+      204 No Content
+      """
+    When the following request is received:
+      """
+      POST /identity/grants/efe3a65ebbee47ed95a73edd911ea328/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Basic ZGV2ZWxvcGVyOnNlY3JldA==
+      content-type: application/yaml
+      accept: application/yaml
+
+      client: ${{ client }}
+      redirect: https://claude.ai/api/mcp/auth_callback
+      challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+      method: S256
+      resource:
+        - https://nex.toa.io/.mcp
+      """
+    Then the following reply is sent:
+      """
+      201 Created
+
+      code: ${{ again }}
+      """
+    When the following request is received:
+      """
+      POST /identity/grants/ HTTP/1.1
+      host: nex.toa.io
+      content-type: application/x-www-form-urlencoded
+      accept: application/yaml
+
+      grant_type=authorization_code&code=${{ again }}&code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      access_token: ${{ second }}
+      """
+    When the following request is received:
+      """
+      GET /identity/grants/efe3a65ebbee47ed95a73edd911ea328/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Basic ZGV2ZWxvcGVyOnNlY3JldA==
+      accept: application/yaml
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      - CREATED: ${{ grant.created }}
+        client: ${{ client }}
+        id: ${{ grant }}
+      """
+    Then after 1.5 seconds
+    When the following request is received:
+      """
+      POST /.mcp HTTP/1.1
+      host: nex.toa.io
+      authorization: Bearer ${{ first }}
+      accept: application/yaml
+      content-type: application/json
+
+      {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+      """
+    Then the following reply is sent:
+      """
+      401 Unauthorized
+      """
+    When the following request is received:
+      """
+      POST /.mcp HTTP/1.1
+      host: nex.toa.io
+      authorization: Bearer ${{ second }}
+      accept: application/yaml
+      content-type: application/json
+
+      {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+      """

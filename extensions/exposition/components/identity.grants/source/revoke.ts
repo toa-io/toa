@@ -1,5 +1,6 @@
 import type { Maybe } from '@toa.io/core/types'
 import type { Operation } from '@toa.io/bridges.node'
+import { keys } from './lib/index.ts'
 import type { Context, Entity } from './lib/index.ts'
 
 /**
@@ -24,7 +25,8 @@ export class Transition implements Operation {
     )
       return ERR_NOT_FOUND
 
-    if (entry.kid !== undefined) await this.keys.disable({ query: { id: entry.kid } })
+    // every token the grant gave: a client that connected twice holds two
+    for (const kid of keys(entry)) await this.keys.disable({ query: { id: kid } })
 
     entry.revokedAt = Date.now()
   }
