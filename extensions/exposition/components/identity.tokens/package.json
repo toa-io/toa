@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "jose": "6.2.18",
-    "lru-cache": "11.5.3",
+    "jose": "6.2.19",
+    "lru-cache": "11.5.4",
     "paseto": "4.0.1"
   }
 }

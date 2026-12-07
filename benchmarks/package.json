@@ -10,7 +10,7 @@
     "bench": "node --import tsx source/main.ts"
   },
   "dependencies": {
-    "jose": "6.2.18",
-    "mongodb": "7.9.1"
+    "jose": "6.2.19",
+    "mongodb": "7.10.0"
   }
 }
