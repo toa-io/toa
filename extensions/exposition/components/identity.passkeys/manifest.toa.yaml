@@ -29,6 +29,12 @@ entity:
       type: string
       minLength: 1
       maxLength: 64
+    wrapped: &wrapped
+      description: A key the client wrapped for this passkey, base64url
+      type: string
+      pattern: ^[A-Za-z0-9_-]+$
+      minLength: 1
+      maxLength: 1024
   required:
     - authority
     - identity
@@ -110,8 +116,14 @@ operations:
         authenticatorAttachment:
           type: string
           nullable: true
-        clientExtensionResults:
+        clientExtensionResults: &extensions
           type: object
+          properties:
+            # the output of PRF is a secret of the client's, and never reaches the server
+            prf:
+              type: object
+              not:
+                required: [results]
       required:
         - authority
         - identity
@@ -146,8 +158,7 @@ operations:
               type: string
         authenticatorAttachment:
           type: string
-        clientExtensionResults:
-          type: object
+        clientExtensionResults: *extensions
       required:
         - origin
         - id
@@ -179,13 +190,37 @@ operations:
               type: string
         authenticatorAttachment:
           type: string
-        clientExtensionResults:
-          type: object
+        clientExtensionResults: *extensions
       required:
         - authority
         - origin
         - id
         - response
+  store:
+    concurrency: retry
+    query: true
+    input:
+      type: object
+      properties:
+        wrapped: *wrapped
+      required:
+        - wrapped
+  wrap:
+    input:
+      type: object
+      properties:
+        authority:
+          type: string
+        identity:
+          type: string
+        id:
+          type: string
+        wrapped: *wrapped
+      required:
+        - authority
+        - identity
+        - id
+        - wrapped
   list:
     input:
       type: object
@@ -219,7 +254,7 @@ exposition:
       map:authority: authority
       map:headers:
         origin: origin
-      io:output: [identity]
+      io:output: [identity, wrapped]
       endpoint: authenticate
     /challenges:
       auth:anonymous: true
@@ -260,6 +295,13 @@ exposition:
         io:output: [id, aid, synced, label, CREATED, UPDATED]
         endpoint: list
       /:id:
+        PUT:
+          map:authority: authority
+          map:segments:
+            identity: identity
+            id: id
+          io:output: false
+          endpoint: wrap
         DELETE:
           map:authority: authority
           map:segments:

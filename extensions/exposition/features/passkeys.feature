@@ -64,3 +64,47 @@ Feature: Web Authentication
         residentKey: required
         requireResidentKey: true
       """
+
+  Scenario: Authenticating with a passkey
+    Given the `identity.passkeys` database contains:
+      | _id                              | authority | identity                         | kid     | aid                                  | synced | key                                                                                                         | counter | VERSION | CREATED |
+      | ace3a65ebbee47ed95a73edd911ea328 | nex       | efe3a65ebbee47ed95a73edd911ea328 | key-one | adce0002-35bc-c60a-648b-0b25f1f05503 | true   | pQECAyYgASFYIJ4YUd4o7eSZsiwnPDWj8l2SW5sSxlGxrnwlKxENqMmMIlgg2arDikxNqw7jzy-MFRIVlSsceksVOr6bGhCKCaL4Jc8 | 0       | 1       | 2000    |
+    When the following request is received:
+      """
+      POST /identity/passkeys/challenges/ HTTP/1.1
+      host: nex.toa.io
+      accept: application/yaml
+      content-type: application/yaml
+
+      type: request
+      """
+    Then the following reply is sent:
+      """
+      201 Created
+
+      challenge: ${{ challenge }}
+      """
+    Given the authenticator answers the challenge challenge from https://nex.toa.io as assertion
+    When the following request is received:
+      """
+      POST /identity/passkeys/ HTTP/1.1
+      host: nex.toa.io
+      origin: https://nex.toa.io
+      accept: application/yaml
+      content-type: application/yaml
+
+      id: key-one
+      type: public-key
+      response:
+        authenticatorData: ${{ assertion.authenticatorData }}
+        clientDataJSON: ${{ assertion.clientDataJSON }}
+        signature: ${{ assertion.signature }}
+      clientExtensionResults: {}
+      """
+    Then the following reply is sent:
+      """
+      201 Created
+      authorization: Token ${{ token }}
+
+      identity: efe3a65ebbee47ed95a73edd911ea328
+      """
