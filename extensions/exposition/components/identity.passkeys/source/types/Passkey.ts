@@ -9,4 +9,5 @@ export interface Passkey {
   counter: number
   transports?: string[]
   label?: string
+  wrapped?: string
 }

@@ -1,5 +1,6 @@
 import { quote } from '@toa.io/generic'
 import type { Context } from './types/index.ts'
+import type { Signed } from './use.ts'
 import type { AuthenticationResponseJSON } from '@simplewebauthn/server'
 import type { Operation } from '@toa.io/bridges.node'
 
@@ -15,14 +16,14 @@ export class Effect implements Operation {
   public async execute(input: Input): Promise<Output> {
     const { authority, ...response } = input
 
-    const identity = await this.use({
+    const signed = await this.use({
       query: {
         criteria: `authority==${quote(authority)};kid==${quote(response.id)}`
       },
       input: response
     })
 
-    if (identity === null) {
+    if (signed === null) {
       this.logs.debug('Passkey not found', {
         authority,
         id: response.id
@@ -31,9 +32,7 @@ export class Effect implements Operation {
       return ERR_MISS
     }
 
-    if (identity instanceof Error) return identity
-
-    return { identity }
+    return signed
   }
 }
 
@@ -44,4 +43,4 @@ export interface Input extends Omit<AuthenticationResponseJSON, 'rawId'> {
   origin: string
 }
 
-export type Output = { identity: string } | Error
+export type Output = Signed | Error
