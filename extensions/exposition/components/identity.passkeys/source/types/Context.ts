@@ -13,5 +13,6 @@ export interface Context {
     enumerate: Observation<Passkey[], never, Passkey>
     terminate: Transition<void, void, Passkey>
     use: Transition<UseOutput, UseInput>
+    store: Transition<void, { wrapped: string }, Passkey>
   }
 }

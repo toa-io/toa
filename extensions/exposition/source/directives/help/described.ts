@@ -35,10 +35,12 @@ export function described(subject: string, value: unknown): Described {
   if (!(title === undefined || (typeof title === 'string' && title.trim().length > 0)))
     throw new Error(`Directive ${subject}: a title cannot be empty`)
 
-  if (!(
-    description === undefined ||
-    (typeof description === 'string' && description.trim().length > 0)
-  ))
+  if (
+    !(
+      description === undefined ||
+      (typeof description === 'string' && description.trim().length > 0)
+    )
+  )
     throw new Error(`Directive ${subject}: a description cannot be empty`)
 
   if (!(title !== undefined || description !== undefined))

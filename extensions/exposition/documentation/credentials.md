@@ -34,7 +34,7 @@ passkeys:
 
 `basic` is `null` when Basic credentials do not exist. `federation` and `passkeys` are always
 arrays. Secret and authentication data, including password hashes, federation subjects, public
-keys, signature counters, and transports, are not returned.
+keys, wrapped keys, signature counters, and transports, are not returned.
 
 The federation issuer identifies the provider. For example, Google uses
 `https://accounts.google.com` and Apple uses `https://appleid.apple.com`. Applications should map
@@ -75,6 +75,8 @@ Passkey registration consists of a challenge followed by credential creation:
 - `POST /identity/passkeys/challenges/:identity/` creates a registration challenge.
 - `POST /identity/passkeys/:identity/` verifies the response and stores the passkey.
 - `GET /identity/passkeys/:identity/` lists passkeys.
+- `PUT /identity/passkeys/:identity/:credential/` stores a key wrapped for one passkey. See
+  [Wrapped keys](passkeys.md#wrapped-keys).
 - `DELETE /identity/passkeys/:identity/:credential/` removes one passkey.
 
 See [Web Authentication](passkeys.md) for standards and feature scenarios.

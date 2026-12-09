@@ -20,6 +20,8 @@ export interface Entity {
   counter: number
   transports?: string[]
   label?: string
+  /** A key the client wrapped for this passkey, base64url */
+  wrapped?: string
   id: string
   VERSION: number
   CREATED: number
@@ -55,7 +57,9 @@ export type CreateInput = {
     }
   }
   authenticatorAttachment?: string | null
-  clientExtensionResults?: Record<string, unknown>
+  clientExtensionResults?: {
+    prf?: Record<string, unknown>
+  }
 }
 
 export type UseInput = {
@@ -69,7 +73,9 @@ export type UseInput = {
     userHandle?: string
   }
   authenticatorAttachment?: string
-  clientExtensionResults?: Record<string, unknown>
+  clientExtensionResults?: {
+    prf?: Record<string, unknown>
+  }
 }
 
 export type AuthenticateInput = {
@@ -84,7 +90,22 @@ export type AuthenticateInput = {
     userHandle?: string
   }
   authenticatorAttachment?: string
-  clientExtensionResults?: Record<string, unknown>
+  clientExtensionResults?: {
+    prf?: Record<string, unknown>
+  }
+}
+
+export type StoreInput = {
+  /** A key the client wrapped for this passkey, base64url */
+  wrapped: string
+}
+
+export type WrapInput = {
+  authority: string
+  identity: string
+  id: string
+  /** A key the client wrapped for this passkey, base64url */
+  wrapped: string
 }
 
 export type ListInput = {
@@ -103,6 +124,8 @@ export interface Component {
   create: (request: { input: CreateInput, task?: boolean }) => Promise<{} | null | undefined | CodedError<"FAILED" | "INVALID">>
   use: (request: { input: UseInput, query: Query<Entity>, task?: boolean }) => Promise<{} | null | undefined | CodedError<"FAILED" | "INVALID">>
   authenticate: (request: { input: AuthenticateInput, entity?: Partial<Entity>, task?: boolean }) => Promise<{} | null | undefined | CodedError<"MISS" | "FAILED" | "INVALID">>
+  store: (request: { input: StoreInput, query: Query<Entity>, task?: boolean }) => Promise<unknown>
+  wrap: (request: { input: WrapInput, entity?: Partial<Entity>, task?: boolean }) => Promise<unknown>
   list: (request: { input: ListInput, task?: boolean }) => Promise<unknown>
   delete: (request: { input: DeleteInput, entity?: Partial<Entity>, task?: boolean }) => Promise<unknown>
   assign: (request: { input?: null, query?: Query<Entity>, task?: boolean }) => Promise<Entity>

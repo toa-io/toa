@@ -44,7 +44,11 @@ export class Transition implements Operation {
 
     entry.counter = verified.authenticationInfo.newCounter
 
-    return entry.identity
+    const signed: Signed = { identity: entry.identity }
+
+    if (entry.wrapped !== undefined) signed.wrapped = entry.wrapped
+
+    return signed
   }
 
   private async verifyChallenge(authority: string, challenge: string): Promise<boolean> {
@@ -74,4 +78,9 @@ export interface Input extends Omit<AuthenticationResponseJSON, 'rawId'> {
   origin: string
 }
 
-export type Output = string | Error
+export interface Signed {
+  identity: string
+  wrapped?: string
+}
+
+export type Output = Signed | Error
