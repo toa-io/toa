@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.352](https://github.com/toa-io/toa/compare/v1.0.0-alpha.351...v1.0.0-alpha.352) (2026-12-09)
+
+### Features
+
+* **exposition:** store a key wrapped for each passkey, and refuse the output of PRF ([f88fe46](https://github.com/toa-io/toa/commit/f88fe4649a3eee89011272bedcaff2b15dbc78c5))
+
+
 # [1.0.0-alpha.351](https://github.com/toa-io/toa/compare/v1.0.0-alpha.350...v1.0.0-alpha.351) (2026-12-07)
 
 ### Features
