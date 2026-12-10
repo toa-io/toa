@@ -109,7 +109,7 @@ The declaration above will result in exposing the following resources:
 /messaging/rooms/:user-id/:room-id/
 ```
 
-> Trailing slash is required.
+> Trailing slash is required, except under a route that ends in `**`, where it is optional.
 
 ## Context annotation
 
