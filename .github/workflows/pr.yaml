@@ -26,7 +26,7 @@ jobs:
       - name: Find out whether a source changed
         id: changes
         run: |
-          changed=$(git diff --name-only HEAD^1 HEAD -- '*.js' '*.ts' package-lock.json .github/workflows/pr.yaml | head -1)
+          changed=$(git diff --name-only HEAD^1 HEAD -- '*.js' '*.ts' package-lock.json 'operations/image/*.Dockerfile' .github/workflows/pr.yaml | head -1)
 
           if [ -n "$changed" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -38,13 +38,28 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.changes.outputs.changed == 'true'
         with:
-          node-version: 24
+          node-version: 26.15.0
 
       - name: Install dependencies
         if: steps.changes.outputs.changed == 'true'
         run: npm ci
         env:
           HUSKY: 0
+
+      # Exercise the runtime build without publishing. The base branch names an already
+      # published npm version, unlike the candidate branch.
+      - name: Smoke-test a changed runtime image
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- operations/image; then
+            exit 0
+          fi
+
+          version=$(git show HEAD^1:runtime/runtime/package.json | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).version')
+          docker build --build-arg VERSION="$version" --tag toa-runtime-pr \
+            --file operations/image/runtime.Dockerfile operations/image
+          docker run --rm toa-runtime-pr node -e "if (process.version !== '$(node --version)') process.exit(1)"
+          docker run --rm toa-runtime-pr toa --help
 
       - name: Check code style
         if: steps.changes.outputs.changed == 'true'

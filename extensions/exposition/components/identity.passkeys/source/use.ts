@@ -7,20 +7,19 @@ import type { Operation } from '@toa.io/bridges.node'
 import type { Context, Passkey } from './types/index.ts'
 
 export class Transition implements Operation {
-  private stash!: Context['stash']
   private logs!: Context['logs']
   private verification!: boolean
   private presence!: boolean
 
   public mount(context: Context): void {
-    this.stash = context.stash
     this.logs = context.logs
     this.verification = context.configuration.verification === 'required'
     this.presence = context.configuration.residence === 'required'
   }
 
   public async execute(input: Input, entry: Passkey): Promise<Output> {
-    const { origin, ...rest } = input
+    // spent by `authenticate`: this runs again when its write loses to another one
+    const { origin, challenge, ...rest } = input
     const response: AuthenticationResponseJSON = { ...rest, rawId: input.id }
     const credential = toCredential(entry)
 
@@ -29,8 +28,7 @@ export class Transition implements Operation {
       credential,
       expectedOrigin: origin,
       expectedRPID: new URL(origin).hostname,
-      expectedChallenge: async (challenge) =>
-        this.verifyChallenge(entry.authority, challenge),
+      expectedChallenge: challenge,
       requireUserVerification: this.verification
     }).catch((e) => {
       this.logs.info('Failed to verify authentication response', { message: e.message })
@@ -50,15 +48,6 @@ export class Transition implements Operation {
 
     return signed
   }
-
-  private async verifyChallenge(authority: string, challenge: string): Promise<boolean> {
-    const key = `challenge:${authority}:${challenge}`
-    const n = await this.stash.del(`challenge:${authority}:${challenge}`)
-
-    this.logs.debug(n === 1 ? 'Challenge verified' : 'Challenge not found', { key, n })
-
-    return n === 1
-  }
 }
 
 function toCredential(passkey: Passkey): WebAuthnCredential {
@@ -76,6 +65,7 @@ const ERR_INVALID = new Error('INVALID')
 
 export interface Input extends Omit<AuthenticationResponseJSON, 'rawId'> {
   origin: string
+  challenge: string
 }
 
 export interface Signed {

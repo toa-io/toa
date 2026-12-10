@@ -141,6 +141,8 @@ operations:
       properties:
         origin:
           type: string
+        challenge:
+          type: string
         id:
           type: string
         type:
@@ -161,10 +163,12 @@ operations:
         clientExtensionResults: *extensions
       required:
         - origin
+        - challenge
         - id
         - response
   authenticate:
-    # `use` is what verifies the signature, and what it refuses with is answered as it is
+    # `authenticate` spends the challenge and `use` verifies the signature; what `use` refuses
+    # with is answered as it is
     errors: [MISS, FAILED, INVALID]
     input:
       type: object
@@ -286,13 +290,13 @@ exposition:
           identity: identity
         map:headers:
           origin: origin
-        io:output: [id, aid, synced, label, CREATED, UPDATED]
+        io:output: [id, kid, aid, synced, label, CREATED, UPDATED]
         endpoint: create
       GET:
         map:authority: authority
         map:segments:
           identity: identity
-        io:output: [id, aid, synced, label, CREATED, UPDATED]
+        io:output: [id, kid, aid, synced, label, CREATED, UPDATED]
         endpoint: list
       /:id:
         PUT:

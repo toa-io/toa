@@ -28,6 +28,7 @@ it('aggregates only public credential properties', async () => {
           list: mock.fn(async () => [
             {
               id: 'passkey',
+              kid: 'credential',
               aid: 'aaguid',
               synced: true,
               label: 'Phone',
@@ -46,7 +47,16 @@ it('aggregates only public credential properties', async () => {
   await assert.deepStrictEqual(await operation.execute(input), {
     basic: { username: 'user@example.com' },
     federation: [{ id: 'federation', iss: 'https://accounts.google.com', CREATED: 1 }],
-    passkeys: [{ id: 'passkey', aid: 'aaguid', synced: true, label: 'Phone', CREATED: 2 }]
+    passkeys: [
+      {
+        id: 'passkey',
+        kid: 'credential',
+        aid: 'aaguid',
+        synced: true,
+        label: 'Phone',
+        CREATED: 2
+      }
+    ]
   })
 
   assert.ok(

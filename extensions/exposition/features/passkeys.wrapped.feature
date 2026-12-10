@@ -66,6 +66,27 @@ Feature: Keys wrapped for passkeys
       wrapped: 3q2-7wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       """
 
+  Scenario: Finding the passkey that signed among those of the identity
+    # an assertion names its credential by `kid`: the list tells which passkey to store a key for
+    When the following request is received:
+      """
+      GET /identity/passkeys/efe3a65ebbee47ed95a73edd911ea328/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Basic ZGV2ZWxvcGVyOnNlY3JldA==
+      accept: application/yaml
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      - kid: key-one
+        aid: adce0002-35bc-c60a-648b-0b25f1f05503
+        synced: true
+        CREATED: 2000
+        UPDATED: 2000
+        id: ace3a65ebbee47ed95a73edd911ea328
+      """
+
   Scenario: Replacing a wrapped key
     When the following request is received:
       """

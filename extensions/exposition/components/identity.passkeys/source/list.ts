@@ -9,7 +9,7 @@ export async function computation(
   return await context.local.enumerate({
     query: {
       criteria: `authority==${quote(authority)};identity==${quote(identity)}`,
-      projection: ['aid', 'synced', 'label'],
+      projection: ['kid', 'aid', 'synced', 'label'],
       limit: MAX_KEYS
     }
   })

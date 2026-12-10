@@ -36,6 +36,11 @@ wrapped: 3q2-7wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 A passkey that has none answers `identity` alone.
 
+An assertion names its passkey by the credential id, which the list of passkeys gives as `kid`
+beside the `id` the key is stored by. So a key is stored for a passkey that already exists by
+signing in with it, with PRF evaluated, and storing the key wrapped with the output for the passkey
+whose `kid` is the `id` of the assertion.
+
 The server stores no salt: PRF is evaluated with a salt of the client's, the same for every
 passkey. Anything else the client needs to unwrap the key, such as a version or an IV, goes inside
 `wrapped`.

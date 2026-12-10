@@ -30,13 +30,11 @@ function explain(annotation: unknown): void {
     throw new Error('TOA_STORAGES is not an object')
 
   for (const declaration of Object.values(annotation)) {
-    if (
-      !(
-        typeof declaration === 'object' &&
-        declaration !== null &&
-        declaration.provider in secrets
-      )
-    )
+    if (!(
+      typeof declaration === 'object' &&
+      declaration !== null &&
+      declaration.provider in secrets
+    ))
       throw new Error(`Unknown provider '${declaration.provider}'`)
 
     if (!(declaration.provider in schemas))

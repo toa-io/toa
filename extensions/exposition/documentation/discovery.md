@@ -49,7 +49,8 @@ sees is what they may call, and signing in is what adds to it.
 
 A key carries no trailing slash, and a request needs one: `OPTIONS /pots/:id` and
 `OPTIONS /pots/:id/` both answer, but `GET /pots/:id` is `404` and `GET /pots/:id/` is the call.
-Append it.
+Append it. A key that ends in `**` is the exception: the rest of the path is whatever follows, with
+or without a slash.
 
 `mcp` is where [MCP](mcp.md) is served for the authority asked, where that is a
 [host of its own](mcp.md#a-host-of-its-own) — `mcp: https://mcp.toa.io`. Where it is absent, MCP

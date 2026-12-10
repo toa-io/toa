@@ -162,6 +162,10 @@ Wildcard routes are supported by using `**` as the parameter name.
     endpoint: observe
 ```
 
+`**` is the rest of the path, so a request under it needs no trailing slash:
+`GET /path/to/docs/readme.md` and `GET /path/to/docs/readme.md/` both call `observe` with
+`path: docs/readme.md`.
+
 ## Instance
 
 The `map:instance` directive names the route parameter that carries the process a
