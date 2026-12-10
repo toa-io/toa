@@ -162,9 +162,10 @@ Wildcard routes are supported by using `**` as the parameter name.
     endpoint: observe
 ```
 
-`**` is the rest of the path, so a request under it needs no trailing slash:
-`GET /path/to/docs/readme.md` and `GET /path/to/docs/readme.md/` both call `observe` with
-`path: docs/readme.md`.
+`**` is the rest of the path as it was sent, trailing slash included, and a request under it
+needs no trailing slash: `GET /path/to/docs/readme.md` calls `observe` with
+`path: docs/readme.md`, and `GET /path/to/docs/` with `path: docs/`. What the slash means is the
+operation's to decide.
 
 ## Instance
 

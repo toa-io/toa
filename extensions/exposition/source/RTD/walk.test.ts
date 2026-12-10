@@ -145,3 +145,26 @@ describe('walk', () => {
     }
   })
 })
+
+describe('a route that ends in **', () => {
+  const tree = new Tree(
+    trunk([node('/files/**', ['GET'])]),
+    endpoints,
+    directives
+  )
+
+  const rest = (path: string): string | undefined =>
+    tree.match(path)?.parameters.find((parameter) => parameter.name === '**')?.value
+
+  it('should take the rest of the path as it is', () => {
+    assert.equal(rest('/files/a/b.txt'), 'a/b.txt')
+    assert.equal(rest('/files/a/b/'), 'a/b/')
+    assert.equal(rest('/files/'), '')
+    assert.equal(rest('/files'), '')
+  })
+
+  it('should take back what a name was called with', () => {
+    for (const value of ['a/b.txt', 'a/b/', ''])
+      assert.equal(rest(address('files.__.GET', { '**': value }).path), value)
+  })
+})

@@ -82,7 +82,8 @@ named `query` cannot be called with one.
 
 A variable stands for a single segment, so its value may not contain `/`, `?` or `#`. `__`
 stands for the rest of the path and may contain `/`; its value is read under the name `**`,
-which is what the RTD calls it wherever else it is read.
+which is what the RTD calls it wherever else it is read. It is the end of the path as it is: no
+slash is added after it, so `{"**": "docs/"}` reaches the operation as `docs/`.
 
 ## What answers
 

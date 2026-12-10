@@ -55,8 +55,14 @@ export function address(method: string, params: Params): Address {
     fragments.push(fragment)
   }
 
-  // a route is matched with its trailing slash, and the trunk is the bare one
-  const path = fragments.length === 0 ? '/' : `/${fragments.join('/')}/`
+  // a route is matched with its trailing slash, and the trunk is the bare one; a tail is the
+  // rest of the path as it is, so the path ends where the tail does
+  const path =
+    fragments.length === 0
+      ? '/'
+      : parts[parts.length - 1] === TAIL
+        ? `/${fragments.join('/')}`
+        : `/${fragments.join('/')}/`
 
   return { path, verb, variables }
 }

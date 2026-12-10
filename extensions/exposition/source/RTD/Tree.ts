@@ -41,8 +41,18 @@ export class Tree {
       }
 
     const fragments = fragment(path)
+    const match = this.trunk.match(fragments)
 
-    return this.trunk.match(fragments)
+    // `**` is the rest of the path as it was sent, and the slash that ends it is part of it;
+    // matching dropped it, because to every other route it is no segment. A wildcard is the
+    // last segment of its route, so its value is the last parameter.
+    if (match !== null && path[path.length - 1] === '/' && match.route.endsWith('/**')) {
+      const rest = match.parameters[match.parameters.length - 1]
+
+      if (rest.value !== '') rest.value += '/'
+    }
+
+    return match
   }
 
   /** Every method in the tree, with the template it answers at. */

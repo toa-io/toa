@@ -219,7 +219,7 @@ Feature: HTTP context mapping
       """
       200 OK
 
-      Hello bar/baz
+      Hello bar/baz/
       """
 
   Scenario: Calling a wildcard route without a trailing slash
@@ -244,6 +244,39 @@ Feature: HTTP context mapping
       200 OK
 
       Hello bar/baz.txt
+      """
+
+  Scenario: Calling a wildcard route by name with a trailing slash
+    Given the annotation:
+      """yaml
+      rpc: {}
+      """
+    And the `echo` is running with the following manifest:
+      """yaml
+      exposition:
+        /foo/**:
+          io:output: true
+          GET:
+            map:segments:
+              name: '**'
+            endpoint: compute
+      """
+    When the following request is received:
+      """
+      POST /.rpc HTTP/1.1
+      host: nex.toa.io
+      accept: application/yaml
+      content-type: application/json
+
+      {"jsonrpc": "2.0", "id": 1, "method": "echo.foo.__.GET", "params": {"**": "bar/"}}
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      jsonrpc: '2.0'
+      id: 1
+      result: Hello bar/
       """
 
   Scenario: Mapping the authority

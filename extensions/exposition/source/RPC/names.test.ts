@@ -36,10 +36,15 @@ describe('address', () => {
 
   it('should let a tail carry separators', () => {
     assert.deepEqual(address('files.__.GET', { '**': 'a/b/c' }), {
-      path: '/files/a/b/c/',
+      path: '/files/a/b/c',
       verb: 'GET',
       variables: ['**']
     })
+  })
+
+  it('should end the path where the tail ends', () => {
+    assert.equal(address('files.__.GET', { '**': 'a/b/' }).path, '/files/a/b/')
+    assert.equal(address('files.__.GET', { '**': '' }).path, '/files/')
   })
 
   it('should not confuse a trailing literal with a verb', () => {
