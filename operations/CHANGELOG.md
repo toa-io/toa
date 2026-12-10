@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.353](https://github.com/toa-io/toa/compare/v1.0.0-alpha.352...v1.0.0-alpha.353) (2026-12-10)
+
+### Bug Fixes
+
+* **runtime:** update Node.js to 24.24.0 ([6d95da0](https://github.com/toa-io/toa/commit/6d95da0c56067c419d4357b03b48f392cec53f34))
+
+
 # [1.0.0-alpha.352](https://github.com/toa-io/toa/compare/v1.0.0-alpha.351...v1.0.0-alpha.352) (2026-12-09)
 
 **Note:** Version bump only for package @toa.io/operations
