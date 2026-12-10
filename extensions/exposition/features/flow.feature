@@ -1,5 +1,6 @@
 Feature: Request flow
 
+  @network
   Scenario: Fetching URL
     Given the `octets.tester` is running
     And the annotation:
