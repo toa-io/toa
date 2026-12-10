@@ -64,6 +64,7 @@ export type CreateInput = {
 
 export type UseInput = {
   origin: string
+  challenge: string
   id: string
   type?: string
   response: {

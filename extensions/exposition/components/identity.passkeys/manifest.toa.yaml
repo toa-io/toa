@@ -141,6 +141,8 @@ operations:
       properties:
         origin:
           type: string
+        challenge:
+          type: string
         id:
           type: string
         type:
@@ -161,10 +163,12 @@ operations:
         clientExtensionResults: *extensions
       required:
         - origin
+        - challenge
         - id
         - response
   authenticate:
-    # `use` is what verifies the signature, and what it refuses with is answered as it is
+    # `authenticate` spends the challenge and `use` verifies the signature; what `use` refuses
+    # with is answered as it is
     errors: [MISS, FAILED, INVALID]
     input:
       type: object
