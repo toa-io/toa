@@ -159,7 +159,7 @@ export class Gateway extends Connector {
     context: http.Context,
     found: Match | null = null
   ): Promise<http.OutgoingMessage> {
-    const { node, parameters } = found ?? this.match(context)
+    const { node, parameters, route } = found ?? this.match(context)
 
     if (context.request.method === 'OPTIONS')
       return await this.explain(context, node, parameters)
@@ -171,7 +171,8 @@ export class Gateway extends Connector {
     const interruption = await method.directives
       .precall(context, parameters)
       .catch(rethrow)
-    const response = interruption ?? (await this.call(method, context, parameters))
+    const response =
+      interruption ?? (await this.call(method, context, parameters, route))
 
     await method.directives.settle(context, response).catch(rethrow)
 
@@ -254,9 +255,15 @@ export class Gateway extends Connector {
   private async call(
     method: Method,
     context: http.Context,
-    parameters: Parameter[]
+    parameters: Parameter[],
+    route: string
   ): Promise<http.OutgoingMessage> {
-    if (context.url.pathname[context.url.pathname.length - 1] !== '/')
+    // `**` is the rest of the path, which is a path of its own and reads the same either way;
+    // a wildcard route is matched to the end, so where there is one it is the last segment
+    if (
+      context.url.pathname[context.url.pathname.length - 1] !== '/' &&
+      !route.endsWith('/**')
+    )
       throw new http.NotFound('Trailing slash is required')
 
     // a route that states what it produces has answered the request's `accept` itself
