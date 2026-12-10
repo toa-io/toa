@@ -70,8 +70,10 @@ function create(): Transport {
 /** Resets the connection whenever the request arrives on a socket that has already served one. */
 function resetReused(): void {
   behaviour = (request, response) => {
-    if ((requests.get(request.socket) ?? 0) > 1) request.socket.resetAndDestroy()
-    else response.writeHead(200).end()
+    if ((requests.get(request.socket) ?? 0) > 1) {
+      // The retry test records the failed attempt's body, so wait until it has arrived.
+      request.once('end', () => request.socket.resetAndDestroy())
+    } else response.writeHead(200).end()
   }
 }
 

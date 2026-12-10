@@ -1,4 +1,4 @@
-FROM node:24.24.0-alpine3.24
+FROM node:26.15.0-alpine3.24
 
 ARG VERSION
 
