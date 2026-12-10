@@ -28,8 +28,9 @@ export class Computation implements Operation {
       CREATED
     }))
 
-    const passkeys = passkeyObjects.map(({ id, aid, synced, label, CREATED }) => ({
+    const passkeys = passkeyObjects.map(({ id, kid, aid, synced, label, CREATED }) => ({
       id,
+      kid,
       aid,
       synced,
       label,
@@ -57,6 +58,7 @@ interface FederationCredential {
 
 interface PasskeyCredential {
   id: string
+  kid: string
   aid: string
   synced: boolean
   label?: string

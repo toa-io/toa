@@ -26,6 +26,7 @@ federation:
     CREATED: 1754899200000
 passkeys:
   - id: 54ed430804324e81b39756ea4708b546
+    kid: KEbWNCc7NgaYnUyrNeFn
     aid: adce0002-35bc-c60a-648b-0b25f1f05503
     synced: true
     label: Personal iPhone

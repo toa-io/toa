@@ -18,6 +18,7 @@ export type ListOutput = {
   }>
   passkeys: Array<{
     id: string
+    kid: string
     aid: string
     synced: boolean
     label?: string

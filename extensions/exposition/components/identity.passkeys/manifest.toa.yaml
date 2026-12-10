@@ -290,13 +290,13 @@ exposition:
           identity: identity
         map:headers:
           origin: origin
-        io:output: [id, aid, synced, label, CREATED, UPDATED]
+        io:output: [id, kid, aid, synced, label, CREATED, UPDATED]
         endpoint: create
       GET:
         map:authority: authority
         map:segments:
           identity: identity
-        io:output: [id, aid, synced, label, CREATED, UPDATED]
+        io:output: [id, kid, aid, synced, label, CREATED, UPDATED]
         endpoint: list
       /:id:
         PUT:
