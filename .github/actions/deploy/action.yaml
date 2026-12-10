@@ -31,7 +31,7 @@ inputs:
     default: ${{ github.token }}
   node-version:
     description: The Node.js version to set up
-    default: '24'
+    default: '26.15.0'
 
 runs:
   using: composite
