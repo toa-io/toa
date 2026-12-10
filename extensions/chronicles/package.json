@@ -1,6 +1,6 @@
 {
   "name": "@toa.io/extensions.chronicles",
-  "version": "1.0.0-alpha.353",
+  "version": "1.0.0-alpha.354",
   "type": "module",
   "description": "Toa Chronicles: a log of a context, kept in ClickHouse",
   "author": "temich <tema.gurtovoy@gmail.com>",
@@ -32,10 +32,10 @@
     "crawlers": "node crawlers.mjs && oxfmt source/crawlers.ts"
   },
   "dependencies": {
-    "@toa.io/core": "1.0.0-alpha.350",
-    "@toa.io/definitions": "1.0.0-alpha.353",
+    "@toa.io/core": "1.0.0-alpha.354",
+    "@toa.io/definitions": "1.0.0-alpha.354",
     "@toa.io/generic": "1.0.0-alpha.332",
     "comq": "0.29.0",
-    "openspan": "1.0.0-alpha.350"
+    "openspan": "1.0.0-alpha.354"
   }
 }

@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.354](https://github.com/toa-io/toa/compare/v1.0.0-alpha.353...v1.0.0-alpha.354) (2026-12-10)
+
+### Bug Fixes
+
+* **runtime:** migrate Toa and its images to Node.js 26 ([1fc1c85](https://github.com/toa-io/toa/commit/1fc1c85657219254ec4c209fef4267c306737f5a))
+
+
 # [1.0.0-alpha.353](https://github.com/toa-io/toa/compare/v1.0.0-alpha.352...v1.0.0-alpha.353) (2026-12-10)
 
 ### Bug Fixes

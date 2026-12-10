@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.354](https://github.com/toa-io/toa/compare/v1.0.0-alpha.353...v1.0.0-alpha.354) (2026-12-10)
+
+### Bug Fixes
+
+* **exposition:** serve a route ending in ** without a trailing slash ([fb2b54a](https://github.com/toa-io/toa/commit/fb2b54a85e06576920e4675d4f2429214b00b876))
+* **exposition:** spend a passkey challenge once, so a retried sign-in verifies ([40561be](https://github.com/toa-io/toa/commit/40561beb0bd3e0b9f52a42e51f12f71d6f62cd7e))
+
+### Features
+
+* **exposition:** list passkeys with their credential ids ([2f3ecb4](https://github.com/toa-io/toa/commit/2f3ecb425b0a98eeff67f39a70638230f6c6306f))
+
+
 # [1.0.0-alpha.353](https://github.com/toa-io/toa/compare/v1.0.0-alpha.352...v1.0.0-alpha.353) (2026-12-10)
 
 **Note:** Version bump only for package @toa.io/extensions.exposition
