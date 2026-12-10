@@ -38,6 +38,7 @@ Feature: Persistent credentials management
           CREATED: 900
       passkeys:
         - id: ace3a65ebbee47ed95a73edd911ea328
+          kid: key-one
           aid: adce0002-35bc-c60a-648b-0b25f1f05503
           synced: true
           label: Personal iPhone

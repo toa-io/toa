@@ -49,6 +49,8 @@ operations:
             properties:
               id:
                 type: string
+              kid:
+                type: string
               aid:
                 type: string
               synced:
@@ -59,6 +61,7 @@ operations:
                 type: number
             required:
               - id
+              - kid
               - aid
               - synced
               - CREATED
