@@ -37,9 +37,6 @@ jobs:
       - name: Run unit tests
         run: npm run test:unit
 
-      - name: Run stage tests
-        run: npm run test:stage
-
   features:
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
@@ -61,6 +58,10 @@ jobs:
         run: |
           npm run setup:mongo
           docker compose up -d --wait
+
+      - name: Run stage tests
+        timeout-minutes: 5
+        run: npm run test:stage
 
       - name: Run scenarios
         run: npm run features
