@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.355](https://github.com/toa-io/toa/compare/v1.0.0-alpha.354...v1.0.0-alpha.355) (2026-12-11)
+
+### Features
+
+* **exposition:** list passkeys with their wrapped keys ([34e4c5e](https://github.com/toa-io/toa/commit/34e4c5e3a7a8ae880acdb77074ed4eca98fbb73c))
+
+
 # [1.0.0-alpha.354](https://github.com/toa-io/toa/compare/v1.0.0-alpha.353...v1.0.0-alpha.354) (2026-12-10)
 
 ### Bug Fixes
