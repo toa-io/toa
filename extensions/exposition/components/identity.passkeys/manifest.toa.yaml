@@ -296,7 +296,7 @@ exposition:
         map:authority: authority
         map:segments:
           identity: identity
-        io:output: [id, kid, aid, synced, label, CREATED, UPDATED]
+        io:output: [id, kid, aid, synced, label, wrapped, CREATED, UPDATED]
         endpoint: list
       /:id:
         PUT:
