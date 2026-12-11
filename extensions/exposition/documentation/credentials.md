@@ -75,7 +75,7 @@ Passkey registration consists of a challenge followed by credential creation:
 
 - `POST /identity/passkeys/challenges/:identity/` creates a registration challenge.
 - `POST /identity/passkeys/:identity/` verifies the response and stores the passkey.
-- `GET /identity/passkeys/:identity/` lists passkeys.
+- `GET /identity/passkeys/:identity/` lists passkeys, each with its wrapped key if it has one.
 - `PUT /identity/passkeys/:identity/:credential/` stores a key wrapped for one passkey. See
   [Wrapped keys](passkeys.md#wrapped-keys).
 - `DELETE /identity/passkeys/:identity/:credential/` removes one passkey.
