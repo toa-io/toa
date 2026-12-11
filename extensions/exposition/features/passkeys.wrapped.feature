@@ -86,6 +86,40 @@ Feature: Keys wrapped for passkeys
         UPDATED: 2000
         id: ace3a65ebbee47ed95a73edd911ea328
       """
+    And the reply does not contain:
+      """
+      wrapped:
+      """
+
+  Scenario: Telling which passkeys have a wrapped key
+    When the following request is received:
+      """
+      PUT /identity/passkeys/efe3a65ebbee47ed95a73edd911ea328/ace3a65ebbee47ed95a73edd911ea328/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Basic ZGV2ZWxvcGVyOnNlY3JldA==
+      content-type: application/yaml
+
+      wrapped: 3q2-7w
+      """
+    Then the following reply is sent:
+      """
+      204 No Content
+      """
+    When the following request is received:
+      """
+      GET /identity/passkeys/efe3a65ebbee47ed95a73edd911ea328/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Basic ZGV2ZWxvcGVyOnNlY3JldA==
+      accept: application/yaml
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      - kid: key-one
+        wrapped: 3q2-7w
+        id: ace3a65ebbee47ed95a73edd911ea328
+      """
 
   Scenario: Replacing a wrapped key
     When the following request is received:

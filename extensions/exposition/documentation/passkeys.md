@@ -36,6 +36,35 @@ wrapped: 3q2-7wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 A passkey that has none answers `identity` alone.
 
+The list of passkeys gives `wrapped` of each one that has it, so a client can tell which passkeys
+hold the key, for example before it deletes one:
+
+```http
+GET /identity/passkeys/:identity/ HTTP/1.1
+authorization: Token ...
+accept: application/yaml
+```
+
+```yaml
+- id: 54ed430804324e81b39756ea4708b546
+  kid: KEbWNCc7NgaYnUyrNeFn
+  aid: adce0002-35bc-c60a-648b-0b25f1f05503
+  synced: true
+  label: Personal iPhone
+  wrapped: 3q2-7wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+  CREATED: 1754899200000
+  UPDATED: 1754899200000
+- id: 0f3c5e0a7d4b4c0e8a3f0d5b6c7e8f90
+  kid: q83vEjRWeJCrze8SNFZ4
+  aid: adce0002-35bc-c60a-648b-0b25f1f05503
+  synced: true
+  label: Work laptop
+  CREATED: 1754899300000
+  UPDATED: 1754899300000
+```
+
+A passkey without a wrapped key is listed without `wrapped`.
+
 An assertion names its passkey by the credential id, which the list of passkeys gives as `kid`
 beside the `id` the key is stored by. So a key is stored for a passkey that already exists by
 signing in with it, with PRF evaluated, and storing the key wrapped with the output for the passkey

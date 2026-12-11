@@ -21,18 +21,24 @@ it back to the client the passkey signs in. The output of PRF never reaches the 
 4. `POST /identity/passkeys/` answers `wrapped` beside `identity`, for the passkey that signed
    the challenge. A passkey that has none answers `identity` alone _(today)_.
 
+**Listing**
+
+5. `GET /identity/passkeys/:identity` gives `wrapped` of each passkey that has one, to the identity
+   the passkeys belong to, so a client can tell which passkeys hold the key. The server guards
+   nothing: deleting the last one that does is the client's to refuse.
+
 **The output of PRF**
 
-5. A registration or an assertion whose `clientExtensionResults.prf` carries `results` is
+6. A registration or an assertion whose `clientExtensionResults.prf` carries `results` is
    refused with `400`, before it is verified or anything is stored.
 
 **What is not promised**
 
-6. Making, wrapping or rotating the key: the client does all of it.
-7. A salt for PRF. The client evaluates PRF before it knows which passkey will answer, so the salt
+7. Making, wrapping or rotating the key: the client does all of it.
+8. A salt for PRF. The client evaluates PRF before it knows which passkey will answer, so the salt
    is the client's constant; anything else the client needs to unwrap goes inside `wrapped`.
-8. A copy of the key that no passkey wraps, for recovery.
-9. Removing a wrapped copy without deleting the passkey.
+9. A copy of the key that no passkey wraps, for recovery.
+10. Removing a wrapped copy without deleting the passkey.
 
 ### What a component author does differently
 
@@ -107,6 +113,7 @@ key per passkey stores it in a component of its own and cannot tell that a passk
   is a registration.
 - An assertion with `prf: { enabled: true }` alone is accepted.
 - A passkey with a wrapped copy answers it on signing in; one without answers `identity` alone.
+- The list of passkeys gives `wrapped` of one that has it, and omits it for one that has none.
 - `PUT` stores a wrapped copy that the next sign-in answers, and refuses another identity.
 - `wrapped` longer than 1024 characters, or not base64url, is refused.
 
