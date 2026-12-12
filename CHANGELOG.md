@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.356](https://github.com/toa-io/toa/compare/v1.0.0-alpha.355...v1.0.0-alpha.356) (2026-12-12)
+
+### Bug Fixes
+
+* **storages.mongodb:** close connections a process no longer uses ([91fcedc](https://github.com/toa-io/toa/commit/91fcedce9ebe6857590fd44f78260c90219975d5))
+
+
 # [1.0.0-alpha.355](https://github.com/toa-io/toa/compare/v1.0.0-alpha.354...v1.0.0-alpha.355) (2026-12-11)
 
 ### Features
