@@ -49,6 +49,9 @@ stored event as against a live one.
 A committed row is published at once, by the process that wrote it, without the operation waiting.
 Its id is held in memory until a cycle marks it.
 
+The first cycle starts at a random moment of the first interval, so that the components of a
+process do not all read at once.
+
 One cycle at a time, the pump:
 
 1. **reads** a page of rows that are due, not yet sent everywhere, and in a lane it owns,

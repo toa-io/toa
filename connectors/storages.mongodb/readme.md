@@ -5,6 +5,19 @@
 MongoDB 8.0 or later. An earlier server refuses a `transition` of scope `entries`
 ([Operations](/documentation/component/declaration.md#operations)).
 
+## Connections
+
+A process opens a connection when it has a query to run and none is free, and closes one that has
+not been used for a minute. The URL of the database states another time, in milliseconds, or `0` to
+keep them open:
+
+```yaml
+# context.toa.yaml
+mongodb: mongodb://example.com/?maxIdleTimeMS=300000
+```
+
+Besides those, the driver holds two to each server of the replica set to watch its state.
+
 ## Tracing
 
 Commands are recorded as `client` spans within the trace of the current invocation.
