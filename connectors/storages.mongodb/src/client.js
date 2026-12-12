@@ -207,7 +207,7 @@ export class Client extends Connector {
    * @return {Promise<Instance>}
    */
   async createInstance(urls) {
-    const client = new MongoClient(urls.join(','), OPTIONS)
+    const client = new MongoClient(urls.join(','), options(urls))
     const hosts = urls.map((str) => new URL(str).host)
 
     console.info('Connecting to MongoDB', { address: hosts.join(', ') })
@@ -293,6 +293,19 @@ async function transactional(db) {
  */
 const OPTIONS = {
   ignoreUndefined: true
+}
+
+/**
+ * How long a connection is kept unused, in milliseconds. The driver keeps one forever unless
+ * told otherwise, so a process would hold as many as it ever needed at once.
+ */
+const IDLE = 60_000
+
+/** An option given to the driver overrides the URL's, so what a URL states is left to it. */
+function options(urls) {
+  if (urls.some((url) => /[?&]maxIdleTimeMS=/i.test(url))) return OPTIONS
+
+  return { ...OPTIONS, maxIdleTimeMS: IDLE }
 }
 
 const ALREADY_EXISTS = 48

@@ -386,3 +386,46 @@ it('should stamp a row with when the change is made, which publishing it later d
 
   assert.equal(row.time, Date.now())
 })
+
+it('should start its cycles at an offset of its own, one interval apart', async () => {
+  const random = mock.method(Math, 'random', () => 0.25)
+  const reads = storage.outbox.pending.mock
+
+  await outbox.open()
+  await settled()
+
+  random.mock.restore()
+
+  // the assignment that was there at open is read at once
+  assert.strictEqual(reads.callCount(), 1)
+
+  mock.timers.tick(249)
+  await settled()
+  assert.strictEqual(reads.callCount(), 1)
+
+  mock.timers.tick(1)
+  await settled()
+  assert.strictEqual(reads.callCount(), 2)
+
+  mock.timers.tick(999)
+  await settled()
+  assert.strictEqual(reads.callCount(), 2)
+
+  mock.timers.tick(1)
+  await settled()
+  assert.strictEqual(reads.callCount(), 3)
+})
+
+it('should start no cycle once closed before its first', async () => {
+  await outbox.open()
+  await settled()
+  await outbox.close()
+
+  const { mock: reads } = storage.outbox.pending
+  const before = reads.callCount()
+
+  mock.timers.tick(3000)
+  await settled()
+
+  assert.strictEqual(reads.callCount(), before)
+})

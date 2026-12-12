@@ -161,10 +161,7 @@ export class Outbox extends Connector {
         'Outbox immediate publication is deferred; events are published by the pump only'
       )
 
-    this.#timer = setInterval(() => {
-      this.#tick()
-    }, this.#interval)
-    this.#timer.unref()
+    this.#start()
 
     /*
      * A lane changing hands is exactly when rows stranded in it become this replica's to
@@ -176,12 +173,30 @@ export class Outbox extends Connector {
     })
   }
 
+  /**
+   * The first cycle comes at a random moment of the first interval. The outboxes of a process
+   * start together, and cycles in step would read at once, each on a database connection of its
+   * own — as many held for good as there are components.
+   */
+  #start(): void {
+    this.#timer = setTimeout(() => {
+      this.#timer = setInterval(() => {
+        this.#tick()
+      }, this.#interval)
+      this.#timer.unref()
+
+      this.#tick()
+    }, Math.random() * this.#interval)
+    this.#timer.unref()
+  }
+
   protected override async close(): Promise<void> {
     this.#closing = true
 
     this.#off?.()
 
-    if (this.#timer !== undefined) clearInterval(this.#timer)
+    // clears the delay of the first cycle as well as the interval
+    clearInterval(this.#timer)
 
     await this.#drain()
     await this.#mark()
