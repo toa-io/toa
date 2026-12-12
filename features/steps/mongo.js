@@ -748,3 +748,24 @@ async function conflicts(client) {
 
   return status.metrics.operation.writeConflicts
 }
+
+Then(
+  'this process holds at most {int} connections to MongoDB',
+  /**
+   * Counted on this side: the server's own count is of every process that uses it. Two of them
+   * are the driver's monitoring of the one server there is, and are not of the pool.
+   *
+   * @param {number} limit
+   */
+  function (limit) {
+    const port = Number(new global.URL(URL).port)
+
+    // the handles and not `getActiveResourcesInfo`, which does not say where a socket leads
+    const held = process
+      ._getActiveHandles()
+      .filter((handle) => handle.remotePort === port && !handle.destroyed)
+
+    assert.ok(held.length > 0, 'no connection to MongoDB is found')
+    assert.ok(held.length <= limit, `${held.length} connections are held`)
+  }
+)

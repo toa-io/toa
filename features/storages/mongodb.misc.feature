@@ -53,3 +53,16 @@ Feature: MongoDB storage
       """
       connection string contains unsupported options, at position: 1
       """
+
+  @timing
+  Scenario: Connections a start opened are closed once they are idle
+    Given an environment variable `TOA_OUTBOX_INTERVAL` is set to "5000"
+    And an environment variable `TOA_ATOMICITY_INTERVAL` is set to "5000"
+    And I compose components:
+      | mongo.outbox         |
+      | chronicled.orders    |
+      | chronicled.stamped   |
+      | chronicled.stateless |
+      | events.trailers      |
+    When I wait 90 seconds
+    Then this process holds at most 5 connections to MongoDB
