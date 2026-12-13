@@ -330,6 +330,7 @@ export class Authorization implements DirectiveFamily<Directive, Extension> {
     identity.scheme = scheme
     identity.provider = provider!
     identity.refresh = result.refresh
+    context.created = result.created === true
 
     return identity
   }

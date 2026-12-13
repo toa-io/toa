@@ -185,6 +185,9 @@ operations:
             - id
             - claims
           type: object
+        created:
+          description: Whether the Identity was created for these credentials by this call
+          type: boolean
       type: object
     errors:
       - NOT_FOUND

@@ -87,6 +87,8 @@ export type AuthenticateOutput = {
       [key: string]: unknown
     }
   }
+  /** Whether the Identity was created for these credentials by this call */
+  created?: boolean
 }
 
 export type DecodeInput = string

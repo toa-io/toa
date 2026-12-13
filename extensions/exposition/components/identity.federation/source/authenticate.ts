@@ -37,10 +37,12 @@ export async function effect(
 
   if (credential instanceof Error) return credential
 
-  // the Identity this call has just created is the only one whose Role is not granted yet
-  if (credential.identity === asserted) await principal(credential, context)
+  const created = credential.identity === asserted
 
-  return { identity: { id: credential.identity, claims } }
+  // the Identity this call has just created is the only one whose Role is not granted yet
+  if (created) await principal(credential, context)
+
+  return { identity: { id: credential.identity, claims }, created }
 }
 
 const ERR_NOT_FOUND = new Error('NOT_FOUND')
@@ -56,4 +58,5 @@ interface Output {
     id: string
     claims: JWTPayload
   }
+  created: boolean
 }
