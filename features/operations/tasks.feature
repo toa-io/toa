@@ -23,6 +23,7 @@ Feature: Tasks
       """yaml
       null
       """
+    And I wait 1 second
     Then I call `mongo.one.observe` with:
       """yaml
       query:

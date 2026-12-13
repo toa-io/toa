@@ -53,3 +53,49 @@ Feature: Identity assertion
       """
       401 Unauthorized
       """
+
+  Scenario: Assert Identity with a provider's token
+    Given the `identity.federation` database is empty
+    And local IDP is running
+    And the `identity.federation` configuration:
+      """yaml
+      trust:
+        - iss: http://localhost:31005
+          aud: test
+      """
+    And the `echo` is running with the following manifest:
+      """yaml
+      exposition:
+        /:
+          GET:
+            auth:assert: true
+            anyone: true
+            io:output: true
+            endpoint: ping
+      """
+    And the IDP token for User is issued
+
+    # new identity
+    When the following request is received:
+      """
+      GET /echo/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Bearer ${{ User.id_token }}
+      """
+    Then the following reply is sent:
+      """
+      201 Created
+      authorization: Token ${{ User.token }}
+      """
+
+    # existent identity
+    When the following request is received:
+      """
+      GET /echo/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Bearer ${{ User.id_token }}
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+      """

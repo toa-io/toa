@@ -1,5 +1,5 @@
 import { newid, quote } from '@toa.io/generic'
-import { principal, resolve } from './lib/index.ts'
+import { principal, profile, resolve } from './lib/index.ts'
 import type { JWTPayload } from 'jose'
 import type { Maybe } from '@toa.io/core/types'
 import type { Context, Scheme } from './types/index.ts'
@@ -28,7 +28,8 @@ export async function effect(
     context.configuration.assert !== false
       ? await context.local.ensure({
           query,
-          entity: { authority, iss, sub, identity: asserted }
+          entity: { authority, iss, sub, identity: asserted },
+          input: { claims: profile(claims) }
         })
       : await context.local.observe({ query })
 
@@ -36,10 +37,12 @@ export async function effect(
 
   if (credential instanceof Error) return credential
 
-  // the Identity this call has just created is the only one whose Role is not granted yet
-  if (credential.identity === asserted) await principal(credential, context)
+  const created = credential.identity === asserted
 
-  return { identity: { id: credential.identity, claims } }
+  // the Identity this call has just created is the only one whose Role is not granted yet
+  if (created) await principal(credential, context)
+
+  return { identity: { id: credential.identity, claims }, created }
 }
 
 const ERR_NOT_FOUND = new Error('NOT_FOUND')
@@ -55,4 +58,5 @@ interface Output {
     id: string
     claims: JWTPayload
   }
+  created: boolean
 }
