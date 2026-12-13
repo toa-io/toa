@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.357](https://github.com/toa-io/toa/compare/v1.0.0-alpha.356...v1.0.0-alpha.357) (2026-12-13)
+
+### Bug Fixes
+
+* **exposition:** answer 201 where a provider's token created the identity ([dfec738](https://github.com/toa-io/toa/commit/dfec738097f6abd462c7d3fd1dc8653706a2421b))
+
+### Features
+
+* **exposition:** announce a provider linked to an identity ([b17c756](https://github.com/toa-io/toa/commit/b17c7560c987b18847cebdd12bc499f726c54288))
+
+
 # [1.0.0-alpha.356](https://github.com/toa-io/toa/compare/v1.0.0-alpha.355...v1.0.0-alpha.356) (2026-12-12)
 
 **Note:** Version bump only for package @toa.io/extensions.exposition
