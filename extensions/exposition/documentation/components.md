@@ -153,6 +153,25 @@ configuration:
         aud: <GOOGLE_CLIENT_ID>
 ```
 
+### Linked providers
+
+`identity.federation.linked` is published once a provider's account is linked to an Identity: at
+the first sign-in, at inception, or when it is added to an existing Identity. Signing in again
+publishes nothing; linking again what was removed does.
+
+```yaml
+id: 09200d0bcc2448c5863e3f50ae18af84 # the credential
+authority: nex
+iss: https://accounts.google.com
+identity: 2428c31ecb6e4a51a24ef52f0c4181b9
+claims:
+  name: Bill Smith
+  picture: https://lh3.googleusercontent.com/a/photo
+```
+
+`claims` hold `name` and `picture`, each only where the provider's token has it. No other claim is
+told.
+
 ### Issuing tokens
 
 An application is an OpenID issuer of its own once it has signing keys and annotates `issuer`.

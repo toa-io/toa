@@ -31,10 +31,13 @@ export class Assert implements Directive {
       if (!Incept.acceptable(context)) throw new http.Unauthorized()
 
       context.identity = await Incept.incept(context, newid())
+      context.created = true
+    }
 
+    // a provider that creates an identity as it authenticates leaves none to incept here
+    if (context.created === true)
       context.pipelines.response.push((response) => {
         response.status = 201
       })
-    }
   }
 }

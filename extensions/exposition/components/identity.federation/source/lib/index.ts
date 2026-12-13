@@ -1,5 +1,6 @@
 export { decode } from './decode.ts'
 export { exchange } from './exchange.ts'
 export { principal } from './principal.ts'
+export { profile } from './profile.ts'
 export { resolve } from './resolve.ts'
 export { type Ctx } from './Ctx.ts'

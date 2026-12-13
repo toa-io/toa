@@ -1,5 +1,5 @@
 import { quote } from '@toa.io/generic'
-import { resolve } from './lib/index.ts'
+import { profile, resolve } from './lib/index.ts'
 import type { Context, Entity, Scheme } from './types/index.ts'
 
 export async function effect(input: Input, context: Context): Promise<Entity | Error> {
@@ -16,16 +16,22 @@ export async function effect(input: Input, context: Context): Promise<Entity | E
     }
   })
 
-  const record = { authority: input.authority, iss, sub, identity: input.id }
+  const link = {
+    authority: input.authority,
+    iss,
+    sub,
+    identity: input.id,
+    claims: profile(claims)
+  }
 
-  if (existent === null) return await context.local.transit({ input: record })
+  if (existent === null) return await context.local.link({ input: link })
 
   if (existent.DELETED === undefined || existent.DELETED === null)
     return existent.identity === input.id ? existent : ERR_EXISTS
 
   // a deleted record still occupies the unique index, so the transition revives it
-  return await context.local.transit({
-    input: record,
+  return await context.local.link({
+    input: link,
     query: { id: existent.id, deleted: true }
   })
 }
