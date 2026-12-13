@@ -1,0 +1,33 @@
+name: profiles
+
+entity:
+  associated: true
+  properties:
+    name:
+      type: string
+    picture:
+      type: string
+    links:
+      type: integer
+    received:
+      type: array
+      items:
+        type: string
+  blank:
+    links: 0
+    received: []
+
+operations:
+  fill:
+    concurrency: retry
+    query: true
+    input:
+      properties:
+        iss:
+          type: string
+        claims:
+          type: object
+      type: object
+
+receivers:
+  identity.federation.linked: fill

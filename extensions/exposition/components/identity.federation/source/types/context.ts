@@ -3,6 +3,7 @@ import type { Call, Observation, Query, Transition } from '@toa.io/core/types'
 import type { Logs } from '@toa.io/extensions.telemetry'
 import type { Entity } from './entity.ts'
 import type { Configuration } from './configuration.ts'
+import type { Profile } from './profile.ts'
 
 export interface Context {
   fetch: Fetch
@@ -10,8 +11,8 @@ export interface Context {
     observe: Observation<Entity>
     enumerate: Observation<Entity[], never, Entity>
     terminate: Transition<void, void, Entity>
-    transit: Call<Entity, TransitInput>
-    ensure: Call<Entity>
+    link: Call<Entity, LinkInput>
+    ensure: Call<Entity, EnsureInput>
     decode: Call<JWTPayload, string>
   }
   remote: {
@@ -33,11 +34,15 @@ export type Fetch = (
   init?: RequestInit
 ) => Promise<Response>
 
-export interface TransitInput {
+export interface LinkInput extends EnsureInput {
   readonly authority: string
   readonly iss: string
   readonly sub: string
   readonly identity: string
+}
+
+export interface EnsureInput {
+  readonly claims?: Profile
 }
 
 interface IdentityTokensRevokeInput {

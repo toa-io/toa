@@ -40,6 +40,38 @@ operations:
         - iss
         - sub
         - identity
+  link:
+    concurrency: retry
+    input:
+      properties:
+        authority:
+          type: string
+        iss:
+          type: string
+        sub:
+          type: string
+        identity:
+          type: string
+        claims: &claims
+          description: What the provider says of the person, for the `linked` event
+          properties:
+            name:
+              type: string
+            picture:
+              type: string
+          type: object
+          additionalProperties: false
+      type: object
+      required:
+        - authority
+        - iss
+        - sub
+        - identity
+  ensure:
+    input:
+      properties:
+        claims: *claims
+      type: object
   create:
     input:
       properties:

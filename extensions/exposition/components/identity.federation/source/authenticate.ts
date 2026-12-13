@@ -1,5 +1,5 @@
 import { newid, quote } from '@toa.io/generic'
-import { principal, resolve } from './lib/index.ts'
+import { principal, profile, resolve } from './lib/index.ts'
 import type { JWTPayload } from 'jose'
 import type { Maybe } from '@toa.io/core/types'
 import type { Context, Scheme } from './types/index.ts'
@@ -28,7 +28,8 @@ export async function effect(
     context.configuration.assert !== false
       ? await context.local.ensure({
           query,
-          entity: { authority, iss, sub, identity: asserted }
+          entity: { authority, iss, sub, identity: asserted },
+          input: { claims: profile(claims) }
         })
       : await context.local.observe({ query })
 

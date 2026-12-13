@@ -4,6 +4,7 @@ import * as http from 'node:http'
 import * as assert from 'node:assert'
 import * as util from 'node:util'
 import { buffer } from 'node:stream/consumers'
+import { load as parse } from 'js-yaml'
 import { afterAll, binding, given } from 'specumber'
 
 import { Captures } from './Captures.ts'
@@ -169,6 +170,15 @@ export class IDP {
 
   @given('the IDP token for {word} is issued')
   public async issueToken(user: string): Promise<void> {
+    this.issue(user)
+  }
+
+  @given('the IDP token for {word} is issued with the claims:')
+  public async issueTokenWithClaims(user: string, yaml: string): Promise<void> {
+    this.issue(user, parse(yaml) as object)
+  }
+
+  private issue(user: string, claims: object = {}): void {
     assert.ok(IDP.privateKey, 'IdP private key is not available')
 
     const jwt = [
@@ -182,7 +192,8 @@ export class IDP {
         aud: 'test',
         email: user + '@test.local',
         iat: Math.floor(Date.now() / 1000),
-        exp: Math.floor((Date.now() + 1000 * 60 * 5) / 1000)
+        exp: Math.floor((Date.now() + 1000 * 60 * 5) / 1000),
+        ...claims
       }
     ]
       .map((v) => Buffer.from(JSON.stringify(v)).toString('base64url'))

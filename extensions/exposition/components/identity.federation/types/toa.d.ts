@@ -33,6 +33,26 @@ export type TransitInput = {
   identity: string
 }
 
+export type LinkInput = {
+  authority: string
+  iss: string
+  sub: string
+  identity: string
+  /** What the provider says of the person, for the `linked` event */
+  claims?: {
+    name?: string
+    picture?: string
+  }
+}
+
+export type EnsureInput = {
+  /** What the provider says of the person, for the `linked` event */
+  claims?: {
+    name?: string
+    picture?: string
+  }
+}
+
 export type CreateInput = {
   scheme: "bearer" | "code"
   authority: string
@@ -113,6 +133,8 @@ export type DeleteInput = {
 
 export interface Component {
   transit: (request: { input: TransitInput, query?: Query<Entity>, task?: boolean }) => Promise<Entity>
+  link: (request: { input: LinkInput, query?: Query<Entity>, task?: boolean }) => Promise<unknown>
+  ensure: (request: { input: EnsureInput, query?: Query<Entity>, entity?: Partial<Entity>, task?: boolean }) => Promise<Entity>
   create: (request: { input: CreateInput, entity?: Partial<Entity>, task?: boolean }) => Promise<{} | null | undefined | CodedError<"EXISTS" | "TOKEN" | "TRUST" | "RESPONSE" | "CONFIG" | "NO_TOKEN" | "ISS" | "SUB" | "EXP" | "REPLAY" | "CODE_NOT_ENABLED" | "CODE_SCHEMA">>
   incept: (request: { input: InceptInput, entity?: Partial<Entity>, task?: boolean }) => Promise<InceptOutput | CodedError<"EXISTS" | "TOKEN" | "TRUST" | "RESPONSE" | "CONFIG" | "NO_TOKEN" | "ISS" | "SUB" | "EXP" | "REPLAY" | "CODE_NOT_ENABLED" | "CODE_SCHEMA">>
   authenticate: (request: { input: AuthenticateInput, entity?: Partial<Entity>, task?: boolean }) => Promise<AuthenticateOutput | CodedError<"NOT_FOUND" | "TOKEN" | "TRUST" | "RESPONSE" | "CONFIG" | "NO_TOKEN" | "ISS" | "SUB" | "EXP" | "REPLAY" | "CODE_NOT_ENABLED" | "CODE_SCHEMA">>
@@ -122,7 +144,6 @@ export interface Component {
   list: (request: { input: ListInput, task?: boolean }) => Promise<unknown>
   delete: (request: { input: DeleteInput, entity?: Partial<Entity>, task?: boolean }) => Promise<unknown>
   assign: (request: { input?: null, query?: Query<Entity>, task?: boolean }) => Promise<Entity>
-  ensure: (request: { input?: null, query?: Query<Entity>, entity?: Partial<Entity>, task?: boolean }) => Promise<Entity>
   enumerate: (request: { input?: null, query?: Query<Entity>, task?: boolean }) => Promise<Entity[]>
   observe: (request: { input?: null, query?: Query<Entity>, task?: boolean }) => Promise<Entity | null>
   stream: (request: { input?: null, query?: Query<Entity>, task?: boolean }) => Promise<Readable>
