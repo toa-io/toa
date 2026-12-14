@@ -220,7 +220,7 @@ exposition:
     POST:
       anonymous: true
       map:authority: authority
-      io:input: [client_name, client_uri, logo_uri, redirect_uris, scope, grant_types, response_types, token_endpoint_auth_method]
+      # RFC 7591 §2 requires ignoring unknown metadata. io:input would reject it.
       io:output: true
       io:throttle:
         key: ip
