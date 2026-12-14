@@ -65,12 +65,17 @@ export class ClickHouseProvider implements Provider {
     )
 
     // the fields of the latest payloads of each name, as they were sent: two types of one path
-    // are two clients that disagree
+    // are two clients that disagree. The latest are told by their keys first: sorting payloads
+    // holds those of the whole log, which outgrows the memory a query is given
     const fields = await this.read<{ name: string; path: string; types: string[] }>(
       `SELECT name, path, arraySort(groupUniqArray(type)) AS types
       FROM (
         SELECT name, typed.1 AS path, typed.2 AS type
-        FROM (SELECT name, payload FROM encounters ORDER BY received DESC LIMIT ${SAMPLE} BY name)
+        FROM (
+          SELECT name, payload FROM encounters WHERE (name, time, id) IN (
+            SELECT name, time, id FROM encounters ORDER BY received DESC LIMIT ${SAMPLE} BY name
+          )
+        )
         ARRAY JOIN arrayZip(
           mapKeys(JSONAllPathsWithTypes(payload)),
           mapValues(JSONAllPathsWithTypes(payload))

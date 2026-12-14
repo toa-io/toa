@@ -36,7 +36,7 @@
     "content-type": "3.1.1",
     "ioredis": "6.1.1",
     "matchacho": "0.6.1",
-    "minimatch": "11.0.10",
+    "minimatch": "11.0.12",
     "msgpackr": "2.1.4",
     "negotiator": "1.1.0",
     "openspan": "1.0.0-alpha.354"
@@ -64,15 +64,15 @@
   },
   "devDependencies": {
     "@node-rs/bcrypt": "2.0.0",
-    "@simplewebauthn/server": "14.1.0",
+    "@simplewebauthn/server": "14.2.0",
     "@toa.io/agent": "*",
     "@toa.io/extensions.chronicles": "*",
     "@toa.io/extensions.storages": "*",
     "@types/cors": "2.8.19",
     "@types/negotiator": "0.6.5",
-    "jose": "6.2.19",
-    "js-yaml": "5.5.0",
-    "lru-cache": "11.5.4",
+    "jose": "6.3.1",
+    "js-yaml": "5.6.0",
+    "lru-cache": "11.6.0",
     "paseto": "4.0.1"
   },
   "gitHead": "2ab75e1fd23f2e64720a60b8562dda606aa723ee"
