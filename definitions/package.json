@@ -1,6 +1,6 @@
 {
   "name": "@toa.io/definitions",
-  "version": "1.0.0-alpha.357",
+  "version": "1.0.0-alpha.358",
   "type": "module",
   "description": "What Toa packages declare, read without running them",
   "author": "temich <tema.gurtovoy@gmail.com>",
@@ -30,9 +30,9 @@
     "!**/.env*"
   ],
   "dependencies": {
-    "@toa.io/generic": "1.0.0-alpha.332",
-    "@toa.io/pointer": "1.0.0-alpha.332",
-    "@toa.io/schemas": "1.0.0-alpha.332",
+    "@toa.io/generic": "1.0.0-alpha.358",
+    "@toa.io/pointer": "1.0.0-alpha.358",
+    "@toa.io/schemas": "1.0.0-alpha.358",
     "croner": "10.0.1"
   },
   "scripts": {
@@ -48,7 +48,7 @@
     "@aws-sdk/client-s3": "3.1189.0",
     "@aws-sdk/lib-storage": "3.1189.0",
     "@aws-sdk/s3-request-presigner": "3.1189.0",
-    "@toa.io/core": "1.0.0-alpha.356",
+    "@toa.io/core": "1.0.0-alpha.358",
     "cloudinary": "2.11.0",
     "openspan": "1.0.0-alpha.354",
     "oxc-parser": "0.162.0"

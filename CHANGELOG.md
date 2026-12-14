@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.358](https://github.com/toa-io/toa/compare/v1.0.0-alpha.357...v1.0.0-alpha.358) (2026-12-14)
+
+### Bug Fixes
+
+* **chronicles:** describe a log larger than the memory of a query ([09637b3](https://github.com/toa-io/toa/commit/09637b3d607b357dfc9ff14e601b583b43753e1d))
+* **deps:** update node-gyp to 13.2.0, which supports tar 8 ([c57892d](https://github.com/toa-io/toa/commit/c57892da60d49ee173d8c97327e09e3651ca3c1c))
+* **deps:** update tar to 8.1.7 ([5888fc7](https://github.com/toa-io/toa/commit/5888fc711657e1c30529653f4f539e7fee874b55))
+
+
 # [1.0.0-alpha.357](https://github.com/toa-io/toa/compare/v1.0.0-alpha.356...v1.0.0-alpha.357) (2026-12-13)
 
 ### Bug Fixes

@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.358](https://github.com/toa-io/toa/compare/v1.0.0-alpha.357...v1.0.0-alpha.358) (2026-12-14)
+
+### Bug Fixes
+
+* **chronicles:** describe a log larger than the memory of a query ([09637b3](https://github.com/toa-io/toa/commit/09637b3d607b357dfc9ff14e601b583b43753e1d))
+
+
 # [1.0.0-alpha.357](https://github.com/toa-io/toa/compare/v1.0.0-alpha.356...v1.0.0-alpha.357) (2026-12-13)
 
 **Note:** Version bump only for package @toa.io/extensions.chronicles
