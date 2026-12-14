@@ -118,7 +118,7 @@ content-type: application/json
 {"client_id": "c8f3a1e4d8c9b2f6a0e5d7c3b1a9f8e2", "client_name": "Claude", …}
 ```
 
-The server ignores unrecognized client metadata, including `application_type`, as required by
+The server ignores unrecognized client metadata as required by
 [RFC 7591 §2](https://www.rfc-editor.org/rfc/rfc7591.html#section-2). These properties are absent
 from the reply and do not affect the `client_id`.
 
