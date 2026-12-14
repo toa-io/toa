@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.359](https://github.com/toa-io/toa/compare/v1.0.0-alpha.358...v1.0.0-alpha.359) (2026-12-14)
+
+**Note:** Version bump only for package @toa.io/extensions.stash
+
+
+
+
+
 # [1.0.0-alpha.358](https://github.com/toa-io/toa/compare/v1.0.0-alpha.357...v1.0.0-alpha.358) (2026-12-14)
 
 **Note:** Version bump only for package @toa.io/extensions.stash

@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.359](https://github.com/toa-io/toa/compare/v1.0.0-alpha.358...v1.0.0-alpha.359) (2026-12-14)
+
+### Bug Fixes
+
+* **exposition:** accept extra metadata in the registration schema ([7999423](https://github.com/toa-io/toa/commit/7999423665e2b35b2ffb1923a1ef448f93afada7))
+* **exposition:** ignore unknown OAuth client metadata ([420b53d](https://github.com/toa-io/toa/commit/420b53d20a82f8577aa87dd0cde62e499e595db8))
+* **exposition:** preserve typed registration input ([3adf3cf](https://github.com/toa-io/toa/commit/3adf3cf234c04c9599ac321f29c27b64487235d2))
+
+
 # [1.0.0-alpha.358](https://github.com/toa-io/toa/compare/v1.0.0-alpha.357...v1.0.0-alpha.358) (2026-12-14)
 
 ### Bug Fixes
