@@ -110,6 +110,28 @@ Feature: Reading the log
     And the reply's `encounters[0].last` is a time within the last minute
     And the reply's `encounters[0].received` is a time within the last minute
 
+  Scenario: What a log larger than the memory of a query holds
+    Given the store runs:
+      """sql
+      INSERT INTO chronicles.encounters (scope, id, name, time, received, payload)
+        SELECT 'toa-dev', 'l' || toString(number), 'page_read', now64(3), now64(3) - number,
+          '{"text":"' || repeat('a', 10000) || '"}'
+        FROM numbers(50000);
+      ALTER SETTINGS PROFILE `toa-dev` SETTINGS max_memory_usage = 200000000 CONST
+      """
+    When I call `chronicles.queries.describe`
+    Then the reply is received:
+      """yaml
+      encounters:
+        - name: page_read
+          rows: 50000
+          fields:
+            - path: text
+              types: [String]
+        - name: page_viewed
+          rows: 2
+      """
+
   Scenario Outline: A query that is refused
     When I call `chronicles.queries.query` with:
       """yaml
