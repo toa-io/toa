@@ -17,11 +17,19 @@ POST:
 
 The list must be a valid subset of the operation's input properties.
 
-If `io:input` is specified and the request body is not an object, or contains properties that are
-not in the list, the request will be rejected with a `400` status code.
+With the list syntax, a property outside the list causes a `400 Bad Request`. To accept a
+request and discard those properties before the operation runs, use `unknown: strip`:
 
-> Therefore, `io:input` is only applicable to operations which input is an object or an
-> array of objects.
+```yaml
+POST:
+  endpoint: create
+  io:input:
+    allow: [name, location]
+    unknown: strip
+```
+
+Both forms require an object or an array of objects. The list applies to the top-level
+properties of each object. The operation still validates the permitted properties.
 
 ## Output
 
