@@ -107,11 +107,13 @@ export class Pulse extends Connector {
   }
 
   protected override async open(): Promise<void> {
+    const now = Date.now()
+
     // whatever interval it is now, this replica was not there when it began, so it is not
     // this one's to call — the first call is at the next boundary
-    this.fired = this.ordinal(Date.now())
+    this.fired = this.ordinal(now)
 
-    this.arm()
+    this.arm(now)
   }
 
   protected override async close(): Promise<void> {
@@ -140,16 +142,20 @@ export class Pulse extends Connector {
   protected override unpause(): void {
     this.quiesced = false
 
-    // as on open: this replica was not firing when the current interval began, so the
-    // first call is at the next boundary rather than at once
-    this.fired = this.ordinal(Date.now())
-
-    this.arm()
-  }
-
-  private arm(): void {
     const now = Date.now()
 
+    // as on open: this replica was not firing when the current interval began, so the
+    // first call is at the next boundary rather than at once
+    this.fired = this.ordinal(now)
+
+    this.arm(now)
+  }
+
+  /**
+   * `now` is the reading the interval was told from, and not another one: a boundary that passed
+   * between the two would be waited past, and its interval never called.
+   */
+  private arm(now: number): void {
     // a delay past this fires at once rather than late, so a long cycle is waited out in
     // instalments; the wake-up finds the same interval and simply arms again
     const wait = Math.min(this.boundary(now) - now, MAX_DELAY)
@@ -161,7 +167,8 @@ export class Pulse extends Connector {
   private tick(): void {
     if (this.closing || this.quiesced) return
 
-    const ordinal = this.ordinal(Date.now())
+    const now = Date.now()
+    const ordinal = this.ordinal(now)
 
     // a timer may wake a millisecond before the boundary it was set for, and a cycle longer
     // than one timer wakes several times on the way — both are the interval already handled
@@ -171,7 +178,7 @@ export class Pulse extends Connector {
       void this.fire(ordinal % this.n)
     }
 
-    this.arm()
+    this.arm(now)
   }
 
   /**
