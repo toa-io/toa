@@ -69,6 +69,7 @@ operations:
     query: false
     input:
       type: object
+      additionalProperties: true
       properties:
         authority:
           type: string
@@ -220,9 +221,6 @@ exposition:
     POST:
       anonymous: true
       map:authority: authority
-      io:input:
-        allow: [client_name, client_uri, logo_uri, redirect_uris, scope, grant_types, response_types, token_endpoint_auth_method]
-        unknown: strip
       io:output: true
       io:throttle:
         key: ip

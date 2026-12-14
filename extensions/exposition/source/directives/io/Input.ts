@@ -8,13 +8,8 @@ export class Input implements Directive {
   /** what a client may send, which is therefore what the input schema states */
   public readonly allowed: Set<string>
 
-  private readonly strip: boolean
-
   public constructor(permissions: Permissions) {
-    const strict = Array.isArray(permissions)
-
-    this.strip = !strict
-    this.allowed = new Set(strict ? permissions : permissions.allow)
+    this.allowed = new Set(permissions)
   }
 
   public static validate(permissions: unknown): asserts permissions is Permissions {
@@ -38,21 +33,23 @@ export class Input implements Directive {
       throw new BadRequest('Invalid request body')
     }
 
-    if (Array.isArray(body)) {
-      for (const item of body) this.restrict(item)
-    } else this.restrict(body)
+    const property = this.violation(body)
+
+    if (property !== undefined) throw new BadRequest(`Unexpected input: ${property}`)
 
     return body
   }
 
-  private restrict(message: Message): void {
-    for (const property of Object.keys(message)) {
-      if (this.allowed.has(property)) continue
-      if (!this.strip) throw new BadRequest(`Unexpected input: ${property}`)
+  private violation(value: Message | Message[]): string | undefined {
+    if (!Array.isArray(value))
+      return Object.keys(value).find((key) => !this.allowed.has(key))
 
-      delete message[property]
+    for (const item of value) {
+      const property = this.violation(item)
+
+      if (property !== undefined) return property
     }
   }
 }
 
-export type Permissions = string[] | { allow: string[]; unknown: 'strip' }
+export type Permissions = string[]

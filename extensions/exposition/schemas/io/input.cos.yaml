@@ -1,15 +1,3 @@
-oneOf:
-  - type: array
-    items:
-      type: string
-  - type: object
-    properties:
-      allow:
-        type: array
-        items:
-          type: string
-      unknown:
-        type: string
-        enum: [strip]
-    required: [allow, unknown]
-    additionalProperties: false
+type: array
+items:
+  type: string
