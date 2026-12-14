@@ -15,8 +15,10 @@ export function occurrences(expression: string, zone: string): Occurrences {
   if (fields !== 5 && fields !== 6)
     throw new Error(`'${expression}' is not a cron expression of five or six fields`)
 
-  // given nothing to run, so it keeps no timer and is only ever asked
-  const cron = new Cron(expression, { timezone: zone })
+  // given nothing to run, so it keeps no timer and is only ever asked. A list of hours states
+  // times as a single hour does, so a change of offset neither drops one nor repeats it: only a
+  // wildcard or a step is an interval, which a change of offset does not stretch
+  const cron = new Cron(expression, { timezone: zone, fixedTimeRule: 'no-wildcard' })
 
   function next(after: number): number | null {
     return cron.nextRun(new Date(after))?.getTime() ?? null
