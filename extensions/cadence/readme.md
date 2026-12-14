@@ -164,6 +164,13 @@ A schedule may name any operation a pulse may.
 Each occurrence is a [delayed call](#delay), handed over ahead of its moment, and what a delayed
 call [may and may not do](#what-to-expect-2) holds for it.
 
+**A time is called once on the day its clock changes.** In a `zone` that has summer time, a time
+the clock skips is called as soon as the skipped hour ends — `30 2 * * *` in Berlin at 03:00 — and
+one the clock shows twice is called at the first of the two. Where the skipped hour ends at
+midnight, that day has no call. An expression whose hour, minute or second holds a `*` or a step
+is an interval instead: `*/30 * * * *` is called every half an hour through the change, so twice
+for each time that is repeated. `at` tells the two apart.
+
 **A call is made late rather than lost.** An occurrence is stored as soon as the one before it
 comes due, so a component that is down at noon is called when it is back, with the `at` of noon.
 
