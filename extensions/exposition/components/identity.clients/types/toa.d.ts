@@ -50,7 +50,6 @@ export type RegisterInput = {
   grant_types?: string[]
   response_types?: string[]
   token_endpoint_auth_method?: string
-  [key: string]: unknown
 }
 
 export type RegisterOutput = {

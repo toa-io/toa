@@ -69,7 +69,6 @@ operations:
     query: false
     input:
       type: object
-      additionalProperties: true
       properties:
         authority:
           type: string
@@ -221,6 +220,7 @@ exposition:
     POST:
       anonymous: true
       map:authority: authority
+      # RFC 7591 §2 requires ignoring unknown metadata. io:input would reject it.
       io:output: true
       io:throttle:
         key: ip
