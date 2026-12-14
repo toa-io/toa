@@ -24,7 +24,8 @@ interface Stored {
 
 let local: Local & { invoke: ReturnType<typeof mock.fn<Invoke>> }
 
-const MINUTE = 60_000
+const SECOND = 1000
+const MINUTE = 60 * SECOND
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
 
@@ -291,6 +292,21 @@ it('should go quiet when halted, and hand over the next one when restored', asyn
   await advance(0)
 
   assert.deepEqual(moments(), [12 * HOUR, 2 * DAY + 12 * HOUR])
+
+  await schedule.disconnect()
+})
+
+it('should hand over one occurrence where it opens in an hour that is repeated', async () => {
+  // ten past two in Berlin for the second time that night, and half past two was an hour ago
+  mock.timers.setTime(Date.UTC(2026, 9, 25, 1, 10))
+
+  const schedule = create({ schedule: '30 2 * * *', zone: 'Europe/Berlin' })
+
+  await schedule.connect()
+
+  for (let i = 0; i < 10; i++) await advance(SECOND)
+
+  assert.deepEqual(moments(), [Date.UTC(2026, 9, 26, 1, 30)])
 
   await schedule.disconnect()
 })

@@ -125,6 +125,24 @@ it('should call at the boundary', async () => {
   assert.strictEqual(local.invoke.mock.callCount(), 1)
 })
 
+it('should call at a boundary that passes while it is woken early', async () => {
+  const pulse = create(DAY, 24)
+
+  await pulse.connect()
+
+  const boundary = HOUR * SECOND
+  const readings = [boundary - 1]
+
+  // the first reading is a millisecond before the boundary, and the ones after it are not
+  const clock = mock.method(Date, 'now', () => readings.shift() ?? boundary)
+
+  await advance(boundary)
+  clock.mock.restore()
+  await advance(1)
+
+  assert.deepStrictEqual(intervals(), [1])
+})
+
 it('should tell the operation which interval it is', async () => {
   const pulse = create(DAY, 24)
 
