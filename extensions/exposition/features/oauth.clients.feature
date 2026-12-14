@@ -48,6 +48,58 @@ Feature: Client registration
       token_endpoint_auth_method: none
       """
 
+  Scenario: Registration with extended client metadata
+    When the following request is received:
+      """
+      POST /identity/clients/ HTTP/1.1
+      host: nex.toa.io
+      content-type: application/json
+      accept: application/yaml
+
+      {
+        "client_name": "Desktop",
+        "redirect_uris": ["http://127.0.0.1:64065/mcp/oauth/callback"],
+        "grant_types": ["authorization_code"],
+        "response_types": ["code"],
+        "token_endpoint_auth_method": "none",
+        "application_type": "native",
+        "extension": {"custom": true},
+        "authority": "another"
+      }
+      """
+    Then the following reply is sent:
+      """
+      201 Created
+
+      client_id: ${{ client }}
+      client_name: Desktop
+      redirect_uris:
+        - http://127.0.0.1:64065/mcp/oauth/callback
+      """
+    And the reply does not contain:
+      """
+      application_type
+      extension:
+      authority:
+      """
+    When the following request is received:
+      """
+      POST /identity/clients/ HTTP/1.1
+      host: nex.toa.io
+      content-type: application/yaml
+      accept: application/yaml
+
+      client_name: Desktop
+      redirect_uris:
+        - http://127.0.0.1:64065/mcp/oauth/callback
+      """
+    Then the following reply is sent:
+      """
+      201 Created
+
+      client_id: ${{ client }}
+      """
+
   Scenario: The same client is the same client
     When the following request is received:
       """
