@@ -18,7 +18,7 @@ exposition:
       map:buffer: body # unparsed request body
       map:segments: # route parameters
         group: group
-      map:claims: # Bearer token claims
+      map:claims: # claims of the provider's token
         address: email
         verified: email_verified
       map:ip: ip # the client address
@@ -193,15 +193,20 @@ POST:
 The property is set on every call, as `null` where the request has none, so a body that names it
 is overwritten rather than believed.
 
-## Bearer token claims
+## Token claims
 
 The `map:claims` directive maps the values of
 the [token claims](https://datatracker.ietf.org/doc/html/rfc7519#section-4).
 The value of the directive is a map where keys are the names of the input properties and values are
 the names of the claims.
 
-If the claim is not present in the token or the request is not authenticated using
-the [`Bearer` scheme](identity.md#bearer-scheme), the input properties are not set.
+The claims are those of the provider's token the request is authenticated with: an `id_token`
+of the [`Bearer` scheme](identity.md#bearer-scheme), or the one a [`Code`](identity.md) is
+exchanged for. A code is exchanged once, so its claims are read on the request that presents it:
+a later request with the gateway's `Token` maps nothing. A claim is mapped as the token has it — `email_verified` is a boolean, or the string `"true"` in Apple's token.
+
+If the claim is not present in the token or the request is not authenticated with a provider's
+token, the input properties are not set.
 
 ## Introspection
 

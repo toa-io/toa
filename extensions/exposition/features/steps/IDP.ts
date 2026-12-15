@@ -135,7 +135,12 @@ export class IDP {
             }
 
             const accessToken = crypto.randomBytes(32).toString('hex')
-            const idToken = this.generateIdToken(codeData.sub, codeData.email, clientId)
+            const idToken = this.generateIdToken(
+              codeData.sub,
+              codeData.email,
+              clientId,
+              codeData.claims
+            )
 
             IDP.authCodes.delete(code)
 
@@ -310,6 +315,20 @@ export class IDP {
 
   @given('auth code for {word} is issued for {word}')
   public async issueAuthCode(user: string, redirectUri: string): Promise<void> {
+    this.code(user, redirectUri)
+  }
+
+  /** The token the code is exchanged for carries these claims besides the usual ones */
+  @given('auth code for {word} is issued for {word} with the claims:')
+  public async issueAuthCodeWithClaims(
+    user: string,
+    redirectUri: string,
+    yaml: string
+  ): Promise<void> {
+    this.code(user, redirectUri, parse(yaml) as object)
+  }
+
+  private code(user: string, redirectUri: string, claims: object = {}): void {
     const code = crypto.randomBytes(16).toString('hex')
     const email = user + '@test.local'
     const clientId = 'nex'
@@ -320,6 +339,7 @@ export class IDP {
       email,
       clientId,
       redirectUri,
+      claims,
       expiresAt: Date.now() + 60 * 1000
     })
 
@@ -330,7 +350,12 @@ export class IDP {
     this.captures.set(`${user}.code_credentials`, base64)
   }
 
-  private generateIdToken(sub: string, email: string, clientId: string): string {
+  private generateIdToken(
+    sub: string,
+    email: string,
+    clientId: string,
+    claims: object = {}
+  ): string {
     assert.ok(IDP.privateKey, 'IdP private key is not available')
     assert.ok(IDP.issuer, 'IdP issuer is not available')
 
@@ -345,7 +370,8 @@ export class IDP {
         aud: clientId,
         email,
         iat: Math.floor(Date.now() / 1000),
-        exp: Math.floor((Date.now() + 1000 * 60 * 5) / 1000)
+        exp: Math.floor((Date.now() + 1000 * 60 * 5) / 1000),
+        ...claims
       }
     ]
       .map((v) => Buffer.from(JSON.stringify(v)).toString('base64url'))
@@ -366,5 +392,6 @@ interface AuthCode {
   email: string
   clientId: string
   redirectUri: string
+  claims: object
   expiresAt: number
 }

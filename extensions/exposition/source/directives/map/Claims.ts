@@ -1,7 +1,7 @@
 import { Mapping } from './Mapping.ts'
 import type { Component } from '@toa.io/core'
 import type { Remotes } from '../../Remotes.ts'
-import type { Input } from '../../io.ts'
+import type { Context } from '../auth/types.ts'
 
 export class Claims extends Mapping<Record<string, string>> {
   private readonly discovery!: Promise<Component>
@@ -18,19 +18,20 @@ export class Claims extends Mapping<Record<string, string>> {
     this.discovery = remotes.discover('identity', 'federation')
   }
 
+  /**
+   * The claims of the provider's token the request is authenticated with, as the token has them:
+   * those the identity was resolved from — an `id_token`, or the token a code was exchanged for —
+   * or, where the route resolved no identity, a `Bearer` token's.
+   */
   public override async properties(
-    context: Input
-  ): Promise<Record<string, string> | null> {
-    const authentication = context.request.headers.authorization
-
-    if (authentication === undefined) return null
-
-    const claims = await this.claims(authentication)
+    context: Context
+  ): Promise<Record<string, unknown> | null> {
+    const claims = context.identity?.claims ?? (await this.decoded(context))
 
     if (claims === null) return null
 
     return Object.entries(this.value).reduce(
-      (properties: Record<string, string>, [property, claim]) => {
+      (properties: Record<string, unknown>, [property, claim]) => {
         const value = claims[claim]
 
         if (value !== undefined) properties[property] = value
@@ -41,14 +42,18 @@ export class Claims extends Mapping<Record<string, string>> {
     )
   }
 
-  private async claims(authentication: string): Promise<Record<string, string> | null> {
+  private async decoded(context: Context): Promise<Record<string, unknown> | null> {
+    const authentication = context.request.headers.authorization
+
+    if (authentication === undefined) return null
+
     const [scheme, credentials] = authentication.split(' ')
 
     if (scheme !== 'Bearer' || credentials === undefined) return null
 
     this.federation ??= await this.discovery
 
-    const claims = await this.federation.invoke<Record<string, string> | Error>(
+    const claims = await this.federation.invoke<Record<string, unknown> | Error>(
       'decode',
       { input: credentials }
     )

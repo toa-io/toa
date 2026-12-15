@@ -17,8 +17,9 @@ address already; `identity.federation.linked` tells it beside the name and the p
 
 **What is not promised**
 
-5. That the address is there: a provider gives it where the application asked for the `email`
-   scope, and Apple gives it at the first authorization only.
+5. That the address is there. Request the `email` scope. Apple returns the `user` object only on
+   first authorization, but later identity tokens can still carry `email`. An ordinary sign-in with
+   an already-linked provider does not publish another linked event.
 6. That the address reaches the person through the provider alone: Apple's relay addresses take
    mail from the senders the application registered with Apple.
 7. That a later change of the address at the provider is told.
