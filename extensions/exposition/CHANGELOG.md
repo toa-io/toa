@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.361](https://github.com/toa-io/toa/compare/v1.0.0-alpha.360...v1.0.0-alpha.361) (2026-12-15)
+
+### Features
+
+* **exposition:** tell a linked provider's verified email ([c2078ce](https://github.com/toa-io/toa/commit/c2078ceecd5917ca294280e378ac0ec51aeccce2))
+
+
 # [1.0.0-alpha.360](https://github.com/toa-io/toa/compare/v1.0.0-alpha.359...v1.0.0-alpha.360) (2026-12-14)
 
 **Note:** Version bump only for package @toa.io/extensions.exposition
