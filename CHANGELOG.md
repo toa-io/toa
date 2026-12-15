@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.363](https://github.com/toa-io/toa/compare/v1.0.0-alpha.362...v1.0.0-alpha.363) (2026-12-15)
+
+### Features
+
+* **identity.federation:** create answers what the provider says of the person ([0bd83f1](https://github.com/toa-io/toa/commit/0bd83f1210cd38117f45048faf949e02b55bcb0e))
+
+
 # [1.0.0-alpha.362](https://github.com/toa-io/toa/compare/v1.0.0-alpha.361...v1.0.0-alpha.362) (2026-12-15)
 
 ### Features
