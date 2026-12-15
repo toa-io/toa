@@ -402,6 +402,105 @@ Feature: HTTP context mapping
       Hello Alice@test.local
       """
 
+  Scenario: A claim is mapped as the token has it
+    Given local IDP is running
+    And the `identity.federation` configuration:
+      """yaml
+      trust:
+        - iss: http://localhost:31005
+          aud: nex
+          secret: $IDP_SECRET
+      """
+    And the configuration secrets:
+      """yaml
+      IDP_SECRET: secret
+      """
+    And the `echo` is running with the following manifest:
+      """yaml
+      exposition:
+        /:
+          GET:
+            anyone: true
+            io:output: true
+            map:claims:
+              email: email
+              verified: email_verified
+            endpoint: echo
+      """
+    And auth code for Alice is issued for https://web.toa.io/callback/ with the claims:
+      """yaml
+      email_verified: true
+      """
+    When the following request is received:
+      """
+      GET /echo/ HTTP/1.1
+      authorization: Code ${{ Alice.code_credentials }}
+      host: nex.toa.io
+      accept: application/yaml
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      email: Alice@test.local
+      verified: true
+      """
+
+  Scenario: A session token maps no claims
+    Given local IDP is running
+    And the `identity.federation` configuration:
+      """yaml
+      trust:
+        - iss: http://localhost:31005
+          aud: nex
+          secret: $IDP_SECRET
+      """
+    And the configuration secrets:
+      """yaml
+      IDP_SECRET: secret
+      """
+    And the `echo` is running with the following manifest:
+      """yaml
+      exposition:
+        /:
+          GET:
+            anyone: true
+            io:output: true
+            map:claims:
+              email: email
+            endpoint: echo
+      """
+    And auth code for Bob is issued for https://web.toa.io/callback/
+    When the following request is received:
+      """
+      GET /echo/ HTTP/1.1
+      authorization: Code ${{ Bob.code_credentials }}
+      host: nex.toa.io
+      accept: application/yaml
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+      authorization: Token ${{ Bob.token }}
+
+      email: Bob@test.local
+      """
+    When the following request is received:
+      """
+      GET /echo/ HTTP/1.1
+      authorization: Token ${{ Bob.token }}
+      host: nex.toa.io
+      accept: application/yaml
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+      """
+    And the reply does not contain:
+      """
+      email:
+      """
+
   Scenario: Mapping non-exposed properties
     Given the `echo` is running with the following manifest:
       """yaml
