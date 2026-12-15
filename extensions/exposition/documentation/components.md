@@ -176,6 +176,10 @@ the token has it and says it is verified (`email_verified`). No other claim is t
 can still carry `email`. Signing in with an already-linked provider does not publish another linked
 event. Apple's relay addresses accept mail only from senders registered with Apple.
 
+The operation `create`, which links a provider to an existing Identity, answers the same `claims`
+with the link, for a component that links on behalf of an account to read in that request. The
+route `POST /identity/federation/:id` does not expose them.
+
 ### Issuing tokens
 
 An application is an OpenID issuer of its own once it has signing keys and annotates `issuer`.
