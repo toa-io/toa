@@ -171,9 +171,10 @@ claims:
 ```
 
 `claims` hold `name` and `picture`, each only where the provider's token has it, and `email` where
-the token has it and says it is verified (`email_verified`). No other claim is told. A provider
-gives the email for the `email` scope; Apple gives it, and the name, at the first authorization only,
-and its relay addresses take mail only from senders registered with Apple.
+the token has it and says it is verified (`email_verified`). No other claim is told. Request the
+`email` scope. Apple returns the `user` object only on first authorization, but later identity tokens
+can still carry `email`. Signing in with an already-linked provider does not publish another linked
+event. Apple's relay addresses accept mail only from senders registered with Apple.
 
 ### Issuing tokens
 
