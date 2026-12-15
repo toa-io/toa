@@ -38,7 +38,7 @@ export type LinkInput = {
   iss: string
   sub: string
   identity: string
-  /** What the provider says of the person, for the `linked` event */
+  /** What the provider says of the person: the `linked` event tells it, and `create` answers it */
   claims?: {
     name?: string
     picture?: string
@@ -47,7 +47,7 @@ export type LinkInput = {
 }
 
 export type EnsureInput = {
-  /** What the provider says of the person, for the `linked` event */
+  /** What the provider says of the person: the `linked` event tells it, and `create` answers it */
   claims?: {
     name?: string
     picture?: string
@@ -60,6 +60,20 @@ export type CreateInput = {
   authority: string
   credentials: string
   id: string
+}
+
+export type CreateOutput = {
+  id: string
+  authority?: string
+  iss: string
+  sub?: string
+  identity: string
+  /** What the provider says of the person: the `linked` event tells it, and `create` answers it */
+  claims: {
+    name?: string
+    picture?: string
+    email?: string
+  }
 }
 
 export type InceptInput = {
@@ -139,7 +153,7 @@ export interface Component {
   transit: (request: { input: TransitInput, query?: Query<Entity>, task?: boolean }) => Promise<Entity>
   link: (request: { input: LinkInput, query?: Query<Entity>, task?: boolean }) => Promise<unknown>
   ensure: (request: { input: EnsureInput, query?: Query<Entity>, entity?: Partial<Entity>, task?: boolean }) => Promise<Entity>
-  create: (request: { input: CreateInput, entity?: Partial<Entity>, task?: boolean }) => Promise<{} | null | undefined | CodedError<"EXISTS" | "TOKEN" | "TRUST" | "RESPONSE" | "CONFIG" | "NO_TOKEN" | "ISS" | "SUB" | "EXP" | "REPLAY" | "CODE_NOT_ENABLED" | "CODE_SCHEMA">>
+  create: (request: { input: CreateInput, entity?: Partial<Entity>, task?: boolean }) => Promise<CreateOutput | CodedError<"EXISTS" | "TOKEN" | "TRUST" | "RESPONSE" | "CONFIG" | "NO_TOKEN" | "ISS" | "SUB" | "EXP" | "REPLAY" | "CODE_NOT_ENABLED" | "CODE_SCHEMA">>
   incept: (request: { input: InceptInput, entity?: Partial<Entity>, task?: boolean }) => Promise<InceptOutput | CodedError<"EXISTS" | "TOKEN" | "TRUST" | "RESPONSE" | "CONFIG" | "NO_TOKEN" | "ISS" | "SUB" | "EXP" | "REPLAY" | "CODE_NOT_ENABLED" | "CODE_SCHEMA">>
   authenticate: (request: { input: AuthenticateInput, entity?: Partial<Entity>, task?: boolean }) => Promise<AuthenticateOutput | CodedError<"NOT_FOUND" | "TOKEN" | "TRUST" | "RESPONSE" | "CONFIG" | "NO_TOKEN" | "ISS" | "SUB" | "EXP" | "REPLAY" | "CODE_NOT_ENABLED" | "CODE_SCHEMA">>
   decode: (request: { input: DecodeInput, entity?: Partial<Entity>, task?: boolean }) => Promise<DecodeOutput>
