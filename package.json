@@ -113,7 +113,7 @@
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
-    "msgpackr-extract@3.0.4": true,
+    "msgpackr-extract@3.0.7": true,
     "nx": false,
     "ssh2": false,
     "cpu-features": false,
