@@ -21,11 +21,7 @@ export class Claims extends Mapping<Record<string, string>> {
   public override async properties(
     context: Input
   ): Promise<Record<string, string> | null> {
-    const authentication = context.request.headers.authorization
-
-    if (authentication === undefined) return null
-
-    const claims = await this.claims(authentication)
+    const claims = federated(context) ?? (await this.decoded(context))
 
     if (claims === null) return null
 
@@ -41,7 +37,11 @@ export class Claims extends Mapping<Record<string, string>> {
     )
   }
 
-  private async claims(authentication: string): Promise<Record<string, string> | null> {
+  private async decoded(context: Input): Promise<Record<string, string> | null> {
+    const authentication = context.request.headers.authorization
+
+    if (authentication === undefined) return null
+
     const [scheme, credentials] = authentication.split(' ')
 
     if (scheme !== 'Bearer' || credentials === undefined) return null
@@ -57,4 +57,17 @@ export class Claims extends Mapping<Record<string, string>> {
 
     return claims
   }
+}
+
+/**
+ * The claims of the provider's token the request was authenticated with: a code is exchanged
+ * once, as the request is authenticated, and its token is not there to decode again.
+ */
+function federated(context: Input): Record<string, string> | null {
+  // the identity the authorization directives resolved for the request
+  const { identity } = context as Input & {
+    identity?: { claims?: Record<string, string> } | null
+  }
+
+  return identity?.claims ?? null
 }

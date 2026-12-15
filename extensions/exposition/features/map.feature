@@ -363,6 +363,45 @@ Feature: HTTP context mapping
       title: ${{ random.email }}
       """
 
+  Scenario: Mapping the claims of an exchanged code
+    Given local IDP is running
+    And the `identity.federation` configuration:
+      """yaml
+      trust:
+        - iss: http://localhost:31005
+          aud: nex
+          secret: $IDP_SECRET
+      """
+    And the configuration secrets:
+      """yaml
+      IDP_SECRET: secret
+      """
+    And the `echo` is running with the following manifest:
+      """yaml
+      exposition:
+        /:
+          GET:
+            anyone: true
+            io:output: true
+            map:claims:
+              name: email
+            endpoint: compute
+      """
+    And auth code for Alice is issued for https://web.toa.io/callback/
+    When the following request is received:
+      """
+      GET /echo/ HTTP/1.1
+      authorization: Code ${{ Alice.code_credentials }}
+      host: nex.toa.io
+      accept: text/plain
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      Hello Alice@test.local
+      """
+
   Scenario: Mapping non-exposed properties
     Given the `echo` is running with the following manifest:
       """yaml
