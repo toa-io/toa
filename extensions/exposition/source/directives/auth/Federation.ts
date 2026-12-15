@@ -29,9 +29,9 @@ export class Federation implements Directive {
     context: Context,
     parameters: Parameter[]
   ): boolean {
-    if (identity === null || !('claims' in identity)) return false
+    const claims = identity?.claims
 
-    const claims = (identity as FederatedIdentity).claims
+    if (claims === undefined) return false
 
     for (const [key, match] of this.matchers)
       if (!match(claims[key], context, parameters)) return false
@@ -68,11 +68,13 @@ function toMatcher(expression: string): Matcher {
   return (value) => matches(value, expression)
 }
 
-function matches(value: string | string[], reference: string): boolean {
+function matches(value: unknown, reference: string): boolean {
   return Array.isArray(value) ? value.includes(reference) : value === reference
 }
 
-function codomain(iss: string, context: Context): boolean {
+function codomain(iss: unknown, context: Context): boolean {
+  if (typeof iss !== 'string') return false
+
   const hostname = new URL(iss).hostname
   const dot = hostname.indexOf('.')
   const basename = dot === -1 ? hostname : hostname.slice(dot)
@@ -80,11 +82,7 @@ function codomain(iss: string, context: Context): boolean {
   return context.authority.slice(-basename.length) === basename
 }
 
-type Matcher = (
-  value: string | string[],
-  context: Context,
-  parameters: Parameter[]
-) => boolean
+type Matcher = (value: unknown, context: Context, parameters: Parameter[]) => boolean
 
 interface Claims {
   iss: string
@@ -94,8 +92,4 @@ interface Claims {
 
 interface Options extends Partial<Claims> {
   iss: string
-}
-
-interface FederatedIdentity extends Identity {
-  claims: Claims
 }

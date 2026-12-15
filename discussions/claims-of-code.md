@@ -31,12 +31,18 @@ decode, so `map:claims` reads the claims of the token it was exchanged for.
 
 ## Decisions
 
-1. **The claims of the request's identity, not a second exchange.** A code is single-use.
+1. **The claims of the request's identity, not a second exchange.** A code is single-use. The
+   provider's answer to `authenticate` already carries them (`identity.claims`, declared in the
+   manifest of `identity.federation`), and the gateway keeps it on the request's identity:
+   `Identity.claims` is declared, for `map:claims` and `auth:claims` alike, in place of a cast
+   each of them made.
 2. **The same directive.** What a route maps does not depend on how the client got its token.
 
 ## Verification
 
 - A request authenticated by a code maps its token's claims (`map.feature`).
+- A claim is mapped as the token has it: a boolean stays one.
+- A request with the gateway's `Token` maps no claims.
 
 ## Compatibility
 

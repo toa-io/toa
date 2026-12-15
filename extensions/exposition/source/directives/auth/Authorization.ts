@@ -327,6 +327,7 @@ export class Authorization implements DirectiveFamily<Directive, Extension> {
       context.vetted = true
     }
 
+    // a provider's `claims` stay on the identity, for the request's directives to read
     identity.scheme = scheme
     identity.provider = provider!
     identity.refresh = result.refresh

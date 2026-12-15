@@ -202,7 +202,8 @@ the names of the claims.
 
 The claims are those of the provider's token the request is authenticated with: an `id_token`
 of the [`Bearer` scheme](identity.md#bearer-scheme), or the one a [`Code`](identity.md) is
-exchanged for. A code is exchanged once, so its claims are read on the request that presents it.
+exchanged for. A code is exchanged once, so its claims are read on the request that presents it:
+a later request with the gateway's `Token` maps nothing. A claim is mapped as the token has it — `email_verified` is a boolean, or the string `"true"` in Apple's token.
 
 If the claim is not present in the token or the request is not authenticated with a provider's
 token, the input properties are not set.

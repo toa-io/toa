@@ -58,6 +58,13 @@ export interface Identity {
   /** The component that verified the credentials; none for a transient identity. */
   provider?: Remote
   refresh: boolean
+
+  /**
+   * The claims of the provider's token the identity was resolved from, for the request that
+   * presents it: an `id_token`, or the token a code was exchanged for. A code is exchanged once,
+   * so these are the only claims of it there are. The gateway's own token carries none.
+   */
+  claims?: Record<string, unknown>
 }
 
 export interface Extension {
