@@ -8,10 +8,23 @@ export function profile(claims: JWTPayload): Profile {
   for (const name of CLAIMS) {
     const value = claims[name]
 
-    if (typeof value === 'string' && value !== '') profile[name] = value
+    if (filled(value)) profile[name] = value
   }
 
+  // an address the provider has not verified may be anyone's
+  if (filled(claims.email) && verified(claims.email_verified))
+    profile.email = claims.email
+
   return profile
+}
+
+function filled(value: unknown): value is string {
+  return typeof value === 'string' && value !== ''
+}
+
+// Apple writes the flag as a string
+function verified(value: unknown): boolean {
+  return value === true || value === 'true'
 }
 
 const CLAIMS = ['name', 'picture'] as const

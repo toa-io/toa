@@ -7,6 +7,8 @@ entity:
       type: string
     picture:
       type: string
+    email:
+      type: string
     links:
       type: integer
     received:

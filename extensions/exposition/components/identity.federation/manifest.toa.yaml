@@ -59,6 +59,8 @@ operations:
               type: string
             picture:
               type: string
+            email:
+              type: string
           type: object
           additionalProperties: false
       type: object

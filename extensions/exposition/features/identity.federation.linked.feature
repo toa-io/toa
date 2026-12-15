@@ -2,7 +2,8 @@
 Feature: A provider linked to an Identity is announced
 
   `identity.federation.linked` is published once a provider's account is linked to an Identity,
-  with what the provider says of the person: their name and picture, and nothing else.
+  with what the provider says of the person: their name, picture and verified email, and nothing
+  else.
 
   Background:
     Given the `identity.federation` database is empty
@@ -18,7 +19,7 @@ Feature: A provider linked to an Identity is announced
       """yaml
       exposition:
         /:id:
-          io:output: [name, picture, links, received]
+          io:output: [name, picture, email, links, received]
           GET:
             anonymous: true
             endpoint: observe
@@ -167,4 +168,71 @@ Feature: A provider linked to an Identity is announced
       200 OK
 
       links: 2
+      """
+
+  Scenario: A verified email is told, and one that is not verified is not
+    Given the IDP token for Alice is issued with the claims:
+      """yaml
+      email: alice@example.com
+      email_verified: true
+      """
+    And the IDP token for Carol is issued with the claims:
+      """yaml
+      email: carol@example.com
+      email_verified: false
+      """
+    When the following request is received:
+      """
+      GET /identity/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Bearer ${{ Alice.id_token }}
+      accept: application/yaml
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      id: ${{ Alice.id }}
+      """
+    When the following request is received:
+      """
+      GET /identity/ HTTP/1.1
+      host: nex.toa.io
+      authorization: Bearer ${{ Carol.id_token }}
+      accept: application/yaml
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      id: ${{ Carol.id }}
+      """
+    Then after 1 second
+    When the following request is received:
+      """
+      GET /profiles/${{ Alice.id }}/ HTTP/1.1
+      host: nex.toa.io
+      accept: application/yaml
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      email: alice@example.com
+      links: 1
+      received:
+        - email
+      """
+    When the following request is received:
+      """
+      GET /profiles/${{ Carol.id }}/ HTTP/1.1
+      host: nex.toa.io
+      accept: application/yaml
+      """
+    Then the following reply is sent:
+      """
+      200 OK
+
+      links: 1
+      received: []
       """
