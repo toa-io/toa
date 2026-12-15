@@ -42,6 +42,7 @@ export type LinkInput = {
   claims?: {
     name?: string
     picture?: string
+    email?: string
   }
 }
 
@@ -50,6 +51,7 @@ export type EnsureInput = {
   claims?: {
     name?: string
     picture?: string
+    email?: string
   }
 }
 
