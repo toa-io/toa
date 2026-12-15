@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.362](https://github.com/toa-io/toa/compare/v1.0.0-alpha.361...v1.0.0-alpha.362) (2026-12-15)
+
+### Features
+
+* **exposition:** declare the claims an identity was resolved from ([e5a7267](https://github.com/toa-io/toa/commit/e5a7267a3c4da2e2dfa92a48b48f6486817eb0bb))
+* **exposition:** map the claims of an exchanged code ([fe90446](https://github.com/toa-io/toa/commit/fe90446c098ff85bfa98f33826a5e7cd72a7a1c9))
+
+
 # [1.0.0-alpha.361](https://github.com/toa-io/toa/compare/v1.0.0-alpha.360...v1.0.0-alpha.361) (2026-12-15)
 
 ### Features
