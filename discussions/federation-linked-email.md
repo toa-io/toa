@@ -38,6 +38,9 @@ export function request({ identity, claims }) {
 1. `identity.federation`: `email` among the claims `profile` picks, where it is verified; in the
    `claims` schema of `link` and `ensure`.
 2. Documentation: [components](../extensions/exposition/documentation/components.md#linked-providers).
+3. `identity.federation.create` answers the same `claims` with the link: a component that links a
+   provider on behalf of an account needs the address in that request, not in an event after it.
+   The route of the gateway keeps them out of its reply.
 
 ## Decisions
 
@@ -53,6 +56,8 @@ export function request({ identity, claims }) {
 
 - A token with a verified email tells it.
 - A token whose email is not verified tells no email.
+- `create` answers the claims with a new, a revived and the identity's existing link
+  (`create.test.ts`).
 
 ## Compatibility
 

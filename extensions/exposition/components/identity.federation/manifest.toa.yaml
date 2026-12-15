@@ -53,7 +53,7 @@ operations:
         identity:
           type: string
         claims: &claims
-          description: What the provider says of the person, for the `linked` event
+          description: 'What the provider says of the person: the `linked` event tells it, and `create` answers it'
           properties:
             name:
               type: string
@@ -94,6 +94,26 @@ operations:
         - authority
         - credentials
         - id
+    # the link, and what the provider says of the person, as the `linked` event tells it
+    output:
+      properties:
+        id:
+          type: string
+        authority:
+          type: string
+        iss:
+          type: string
+        sub:
+          type: string
+        identity:
+          type: string
+        claims: *claims
+      type: object
+      required:
+        - id
+        - iss
+        - identity
+        - claims
     errors:
       - EXISTS
       # what resolving the credential refuses with, passed on
