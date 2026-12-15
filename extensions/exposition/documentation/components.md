@@ -167,10 +167,13 @@ identity: 2428c31ecb6e4a51a24ef52f0c4181b9
 claims:
   name: Bill Smith
   picture: https://lh3.googleusercontent.com/a/photo
+  email: bill@example.com
 ```
 
-`claims` hold `name` and `picture`, each only where the provider's token has it. No other claim is
-told.
+`claims` hold `name` and `picture`, each only where the provider's token has it, and `email` where
+the token has it and says it is verified (`email_verified`). No other claim is told. A provider
+gives the email for the `email` scope; Apple gives it, and the name, at the first authorization only,
+and its relay addresses take mail only from senders registered with Apple.
 
 ### Issuing tokens
 
