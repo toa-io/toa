@@ -20,7 +20,7 @@ describe('address', () => {
 
   it('should substitute a variable and report it taken', () => {
     assert.deepEqual(address('pots._id.GET', { id: 'a1b2', title: 'Kettle' }), {
-      path: '/pots/a1b2',
+      path: '/pots/a1b2/',
       verb: 'GET',
       variables: ['id']
     })
@@ -28,7 +28,7 @@ describe('address', () => {
 
   it('should substitute every variable', () => {
     assert.deepEqual(address('users._user.pots._id.PATCH', { user: 'bob', id: 'a1b2' }), {
-      path: '/users/bob/pots/a1b2',
+      path: '/users/bob/pots/a1b2/',
       verb: 'PATCH',
       variables: ['user', 'id']
     })
@@ -36,17 +36,9 @@ describe('address', () => {
 
   it('should let a tail carry separators', () => {
     assert.deepEqual(address('files.__.GET', { '**': 'a/b/c' }), {
-      path: '/files/a/b/c',
+      path: '/files/a/b/c/',
       verb: 'GET',
       variables: ['**']
-    })
-  })
-
-  it('should end with a slash where the route ends in a literal, as a collection is addressed', () => {
-    assert.deepEqual(address('pots._id.photos.POST', { id: 'a1b2' }), {
-      path: '/pots/a1b2/photos/',
-      verb: 'POST',
-      variables: ['id']
     })
   })
 
@@ -128,7 +120,7 @@ describe('name', () => {
     const named = name(segment('/pots/:id'), 'GET')!
 
     assert.deepEqual(address(named, { id: 'a1b2' }), {
-      path: '/pots/a1b2',
+      path: '/pots/a1b2/',
       verb: 'GET',
       variables: ['id']
     })

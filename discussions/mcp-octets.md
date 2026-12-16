@@ -76,7 +76,8 @@ original.
 ## The changes, by area
 
 1. **The call.** The request a call is made as carries the path it is routed to, which is what
-   `octets` reads the entry by; the path ends without a slash where the route ends in a variable.
+   `octets` reads the entry by. A call's path ends with a slash, as every route requires; `octets`
+   reads a call to a method whose action is an entry without it.
 2. **`mcp:variant`.** A directive of the `mcp` family, read by a call to the method that declares
    it, or one under it.
 3. **The result.** A reply whose body is a stream is answered as the content block of its type.

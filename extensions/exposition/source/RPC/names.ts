@@ -55,14 +55,8 @@ export function address(method: string, params: Params): Address {
     fragments.push(fragment)
   }
 
-  /*
-   * Matching does not read a trailing slash, but `octets` does: a path ending in one is the
-   * storage under it, and a path without is the entry. A variable names an entry, as a
-   * request to one is made without the slash; a literal is a collection, made with it.
-   */
-  const named = parts.length > 0 && parameter(parts[parts.length - 1]) !== null
-  const path =
-    fragments.length === 0 ? '/' : `/${fragments.join('/')}` + (named ? '' : '/')
+  // a route is matched with its trailing slash, and the trunk is the bare one
+  const path = fragments.length === 0 ? '/' : `/${fragments.join('/')}/`
 
   return { path, verb, variables }
 }

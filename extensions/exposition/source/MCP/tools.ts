@@ -122,9 +122,11 @@ export async function call(scope: Scope, named: string, args: Params): Promise<R
   const { path, verb, variables } = address(named, args)
   const { query, input: body } = split(args, variables)
 
-  // the variant a model is given, at the path a storage serves it by
+  // the variant a model is given, at the path a storage serves it by: a suffix of the last
+  // segment, which is a variable, before the slash every call's path ends with
   const variant = MCP.variant(method.directives.declared<Declaration>(FAMILY))
-  const clone = fork(scope.context, path + (variant ?? ''), verb, query, body)
+  const target = variant === null ? path : path.slice(0, -1) + variant + '/'
+  const clone = fork(scope.context, target, verb, query, body)
 
   try {
     const message = await scope.route(clone)
