@@ -28,22 +28,21 @@ would have reached a client whose fetch answers text.
 6. A call to a method answering octets reads the entry at the path it names — the one a request
    to the same route reads. A route that ends in a variable is the entry; one that ends in a
    literal is the storage under it, as a request without and with a trailing slash is.
-7. The same holds of `/.rpc`.
 
 **Size**
 
-8. `mcp:variant` is a suffix of the path a tool call is made at. A method that declares it is
+7. `mcp:variant` is a suffix of the path a tool call is made at. A method that declares it is
    called at `<path><variant>`, so a storage that serves variants of an entry by its path serves
    the one the application chose for a model. A request to the route is not changed by it.
-9. `mcp:variant` is refused where the route does not end in a variable, and where it holds `/`,
+8. `mcp:variant` is refused where the route does not end in a variable, and where it holds `/`,
    `?` or `#`.
 
 **What is not promised**
 
-10. No size is refused. What a tool answers is the entry the method serves, bounded by the
-    variant and by the `limit` it was stored under; the entry is held whole while the result is
-    written. A client may refuse what is too large for it.
-11. `uri` identifies the entry. It is not promised to be an address a client can read.
+9. No size is refused. What a tool answers is the entry the method serves, bounded by the
+   variant and by the `limit` it was stored under; the entry is held whole while the result is
+   written. A client may refuse what is too large for it.
+10. `uri` identifies the entry. It is not promised to be an address a client can read.
 
 ### What a component author does differently
 
@@ -116,12 +115,12 @@ the text of its JSON.
 
 `extensions/exposition/features/mcp.octets.feature`:
 
-1. A PNG entry answers an `image` block of `image/png` holding the entry.
-2. A WAV entry answers an `audio` block; a text entry answers a `resource` block.
-3. A method with `mcp:variant` reads the entry at the path with the suffix.
+1. A JPEG entry answers an `image` block of `image/jpeg` holding the entry.
+2. A WAV entry answers an `audio` block; an `application/octet-stream` entry answers a `resource` block.
+3. A method with `mcp:variant` reads the entry at the path with the suffix, and `GET` of the
+   route the original.
 4. An entry that is not there is `isError: true`.
 5. The tool states no `outputSchema`.
-6. `/.rpc` reads the entry a method answering octets names.
 
 `mcp:variant` refused for a route not ending in a variable, and for `/`, `?`, `#`: a unit test of
 the directive.
