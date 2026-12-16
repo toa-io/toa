@@ -37,7 +37,7 @@ export class Cloudinary extends Provider<CloudinaryOptions> {
 
         if (!extension.startsWith('^')) expression = '^' + extension
 
-        if (!extension.endsWith('$')) expression = extension + '$'
+        if (!extension.endsWith('$')) expression = expression + '$'
 
         return {
           extension: new RegExp(expression),
