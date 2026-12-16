@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.364](https://github.com/toa-io/toa/compare/v1.0.0-alpha.363...v1.0.0-alpha.364) (2026-12-16)
+
+### Features
+
+* **exposition:** answer octets a tool reads as the content block of their type ([3790f0e](https://github.com/toa-io/toa/commit/3790f0e447321b29b8fc4143848e8abe3aebb7fc))
+
+
 # [1.0.0-alpha.363](https://github.com/toa-io/toa/compare/v1.0.0-alpha.362...v1.0.0-alpha.363) (2026-12-15)
 
 **Note:** Version bump only for package @toa.io/extensions.storages
