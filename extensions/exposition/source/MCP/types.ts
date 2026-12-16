@@ -58,9 +58,32 @@ export interface Result {
   isError?: boolean
 }
 
-export interface Content {
+export type Content = Text | Media | Embedded
+
+export interface Text {
   type: 'text'
   text: string
+}
+
+/** Octets a client renders as what they are: a picture a model sees, a recording it hears. */
+export interface Media {
+  type: 'image' | 'audio'
+  mimeType: string
+
+  /** base64 */
+  data: string
+}
+
+/** Octets of any other type, handed to the client as a resource it is given whole. */
+export interface Embedded {
+  type: 'resource'
+  resource: {
+    uri: string
+    mimeType: string
+
+    /** base64 */
+    blob: string
+  }
 }
 
 export interface Tool {

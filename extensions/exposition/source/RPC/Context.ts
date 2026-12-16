@@ -29,8 +29,10 @@ export function fork(
   delete headers['if-match']
   delete headers['if-none-match']
 
+  // the path is the call's, which is what a directive reading the request's own reads
   const request = Object.create(context.request, {
     method: { value: verb, enumerable: true },
+    url: { value: url.pathname + url.search, enumerable: true },
     headers: { value: headers, enumerable: true }
   })
 

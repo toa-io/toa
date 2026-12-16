@@ -244,6 +244,10 @@ GET /images/eecd837c HTTP/1.1
 accept: application/vnd.toa.octets.entry+yaml
 ```
 
+A method with `octets:get` may be published to a model with `mcp:tool`, and a call to it answers
+the BLOB as an image, an audio or a resource a model is given. See
+[Model Context Protocol](mcp.md#octets).
+
 ## `octets:delete`
 
 Delete the entry corresponding to the request path.

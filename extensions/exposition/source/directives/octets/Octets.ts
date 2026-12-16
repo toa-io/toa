@@ -54,6 +54,13 @@ export class Octets implements DirectiveFamily<Directive> {
     // noinspection PointlessBooleanExpressionJS
     if (context === null) throw new Error('Octets context is not defined')
 
+    /*
+     * A call is made at the path its name spells, which ends with a slash as every call's
+     * does: what it names is what its method does, and an entry is read without the slash a
+     * request to it would not carry.
+     */
+    if (input.procedural) input = targeting(input, action.targeted)
+
     const targeted = input.request.url[input.request.url.length - 1] !== '/'
 
     if (targeted !== action.targeted)
@@ -64,6 +71,19 @@ export class Octets implements DirectiveFamily<Directive> {
     // noinspection JSObjectNullOrUndefined
     return await action.apply(context.storage, input, parameters)
   }
+}
+
+/** The call as a request to an entry, where its method's action is one. */
+function targeting(input: Input, targeted: boolean): Input {
+  const { url } = input.request
+
+  if (!targeted || url[url.length - 1] !== '/') return input
+
+  const request = Object.create(input.request, {
+    url: { value: url.slice(0, -1), enumerable: true }
+  })
+
+  return Object.create(input, { request: { value: request, enumerable: true } }) as Input
 }
 
 const DIRECTIVES: Record<string, Constructor> = {

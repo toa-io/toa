@@ -36,6 +36,7 @@ operations:
   concat: *operation
   yield: *operation
   yex: *operation
+  small: *operation
   authority: *operation
   identity: *operation
   redirect:

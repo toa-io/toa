@@ -186,6 +186,62 @@ declares the operation's `output`.
 An operation that refuses answers a result with `isError: true` carrying its code, not an error
 of the protocol: it is something a model reads and may correct itself by.
 
+### Octets
+
+A method that answers octets — an entry [`octets:get`](octets.md#octetsget) reads — answers one
+content block, by the entry's type:
+
+| `content-type` | content                                                 |
+| -------------- | ------------------------------------------------------- |
+| `image/*`      | `{ type: image, mimeType, data }`                       |
+| `audio/*`      | `{ type: audio, mimeType, data }`                       |
+| any other      | `{ type: resource, resource: { uri, mimeType, blob } }` |
+
+`data` and `blob` are the entry, base64, and `uri` names it; it is not promised to be an address a
+client can read. No type is refused: which a client renders is the client's to decide. The result
+has no `structuredContent`, and the tool states no `outputSchema`.
+
+The call reads the entry the route names — the one `GET` of the same path reads — and an entry
+that is not there is `isError: true`.
+
+No size is refused, and the entry is held whole while the result is written. A model reads what
+the method serves, so a method that serves originals larger than a model needs to see declares
+the variant a call reads.
+
+### `mcp:variant`
+
+A suffix of the path a tool call is made at:
+
+```yaml
+/:id:
+  /photo:
+    octets:context: photos
+    /:photo:
+      anonymous: true
+      GET:
+        octets:get: ~
+        mcp:tool: true
+        mcp:variant: .1200x1200.webp
+        help:method:
+          title: A photo of a pot
+          description: The photo a pot's `photos` name, as an image to look at.
+```
+
+A call to `pots._id.photo._photo.GET` with `{ id, photo }` reads `/pots/<id>/photo/<photo>.1200x1200.webp`,
+which a storage that serves variants by path — see
+[Cloudinary](../../storages/readme.md#cloudinary) — answers with the variant. `GET` of the route
+reads the original as it did.
+
+```yaml
+content:
+  - type: image
+    mimeType: image/webp
+    data: UklGR…
+```
+
+The route ends in a variable, and the suffix holds no `/`, `?` or `#`; otherwise the deploy fails.
+It is inherited as every directive is, and the nearer one wins.
+
 ## Two revisions
 
 Both are answered from one endpoint that remembers nothing between requests.
