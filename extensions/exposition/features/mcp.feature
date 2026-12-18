@@ -819,3 +819,40 @@ Feature: Model Context Protocol
       401 Unauthorized
       www-authenticate: Bearer resource_metadata="https://nex.toa.io/.well-known/oauth-protected-resource/.mcp"
       """
+
+  Scenario: A credential that is refused is not anonymous
+    A client that answered its token with fewer tools would have nothing to tell it that the
+    token expired, and would go on without what the token was for. So an endpoint that
+    answers without a credential refuses one it cannot accept, and the refusal points at the
+    flow that issues a new one.
+
+    Given the annotation:
+      """yaml
+      authorities:
+        nex: nex.toa.io
+      oauth:
+        authorize: https://app.nex.toa.io/oauth/authorize
+        resources: ['/.mcp']
+      mcp:
+        name: Teapots
+        anonymous: true
+      """
+    When the following request is received:
+      """
+      POST /.mcp HTTP/1.1
+      host: nex.toa.io
+      authorization: Bearer expired.and.useless
+      accept: application/yaml
+      content-type: application/json
+      mcp-protocol-version: 2026-07-28
+      mcp-method: tools/list
+
+      {"jsonrpc": "2.0", "id": 14, "method": "tools/list",
+       "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                            "io.modelcontextprotocol/clientCapabilities": {}}}}
+      """
+    Then the following reply is sent:
+      """
+      401 Unauthorized
+      www-authenticate: Bearer resource_metadata="https://nex.toa.io/.well-known/oauth-protected-resource/.mcp"
+      """
