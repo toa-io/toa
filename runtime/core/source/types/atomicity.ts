@@ -49,7 +49,8 @@ export interface Atom extends Connector {
 
   /**
    * Runs `routine` holding `keys`, and while it holds them no other replica of the group
-   * does. Waits for as long as it takes to acquire them.
+   * does. Waits for as long as it takes to acquire them, until the atom closes or `signal`
+   * aborts: then it rejects without running the routine.
    *
    * The lease is extended for as long as the routine runs. An extension that fails aborts the
    * signal the routine is given, which is the only way it learns it no longer holds what it
@@ -59,7 +60,8 @@ export interface Atom extends Connector {
    */
   lock<T>(
     keys: string | string[],
-    routine: (signal: AbortSignal & { error: Error }, context: unknown) => Promise<T>
+    routine: (signal: AbortSignal & { error: Error }, context: unknown) => Promise<T>,
+    signal?: AbortSignal
   ): Promise<T>
 }
 
