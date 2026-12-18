@@ -398,23 +398,38 @@ export class Log {
         if (!onlyDuplicates(exception)) throw exception
       }
 
-    await this.#checkpoint.updateOne(
+    const { matchedCount } = await this.#checkpoint.updateOne(
       { _id: CHECKPOINT_ID, g: checkpoint.g, s: { $lt: position } },
       { $set: { s: position, token } },
       { writeConcern: { w: 'majority' } }
     )
+
+    if (matchedCount === 0) await this.#held(checkpoint)
 
     return { ...checkpoint, s: position, token }
   }
 
   /** Where the stream is now, kept where nothing of the collection changed since. */
   async #keep(checkpoint, token) {
-    await this.#checkpoint.updateOne(
-      { _id: CHECKPOINT_ID, g: checkpoint.g, s: checkpoint.s },
+    const { matchedCount } = await this.#checkpoint.updateOne(
+      { _id: CHECKPOINT_ID, g: checkpoint.g },
       { $set: { token } }
     )
 
+    if (matchedCount === 0) await this.#held(checkpoint)
+
     return { ...checkpoint, token }
+  }
+
+  /**
+   * A checkpoint that matched no update is either further on, where another follower got, or
+   * gone or of another generation: then what this follower writes reaches no reader, and the log
+   * starts over.
+   */
+  async #held(checkpoint) {
+    const current = await this.#checkpoint.findOne({ _id: CHECKPOINT_ID })
+
+    if (current === null || current.g !== checkpoint.g) throw new Gone('checkpoint')
   }
 
   // #endregion

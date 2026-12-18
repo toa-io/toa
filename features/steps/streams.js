@@ -233,18 +233,22 @@ Given(
 
     await holding
 
-    this.keeper = { release, held }
+    this.keeper = { release, held, atom }
   }
 )
 
 When(
   'the other replica stops keeping the log of {component}',
-  /** @this {toa.features.Context} */
-  async function () {
+  /**
+   * @param {string} _id
+   * @this {toa.features.Context}
+   */
+  async function (_id) {
     assert.ok(this.keeper !== undefined, 'No other replica keeps the log')
 
     this.keeper.release()
     await this.keeper.held
+    await this.keeper.atom.disconnect()
     this.keeper = undefined
   }
 )
@@ -254,6 +258,7 @@ After(async function () {
 
   this.keeper.release()
   await this.keeper.held.catch(() => undefined)
+  await this.keeper.atom.disconnect()
   this.keeper = undefined
 })
 

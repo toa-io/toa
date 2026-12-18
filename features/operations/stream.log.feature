@@ -135,6 +135,16 @@ Feature: A stream reads its changes from a log
       query:
         criteria: readers==alice
       """
+    Then the following exception is thrown:
+      """yaml
+      code: 309
+      """
+    When the other replica stops keeping the log of `streams.shared`
+    And I read `streams.shared.stream` with:
+      """yaml
+      query:
+        criteria: readers==alice
+      """
     And I call `streams.shared.transit` with:
       """yaml
       input:
@@ -142,16 +152,6 @@ Feature: A stream reads its changes from a log
       query:
         id: c0000000000000000000000000000001
       """
-    And I read `streams.shared.stream` from the token with:
-      """yaml
-      query:
-        criteria: readers==alice
-      """
-    Then the following exception is thrown:
-      """yaml
-      code: 309
-      """
-    When the other replica stops keeping the log of `streams.shared`
     And I read `streams.shared.stream` from the token with:
       """yaml
       query:

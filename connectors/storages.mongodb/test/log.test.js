@@ -8,8 +8,9 @@ import { Log } from '../src/log.js'
  * A log over stubs of MongoDB: `changes` are what the history yields, one at a time, and the
  * signal is aborted once they are read.
  */
-function log(partitions, changes = [], id = 0) {
+function log(partitions, changes = [], id = 0, matched = 1) {
   const killed = []
+  const begun = []
   const written = []
   const controller = new AbortController()
   const queue = [...changes]
@@ -37,6 +38,8 @@ function log(partitions, changes = [], id = 0) {
         return {}
       }
 
+      begun.push(command)
+
       return { cursor: { id, postBatchResumeToken: { _data: '8200' } } }
     },
     watch: () => stream,
@@ -48,7 +51,7 @@ function log(partitions, changes = [], id = 0) {
           findOne: async () => null,
           deleteMany: async () => undefined,
           replaceOne: async () => undefined,
-          updateOne: async () => undefined,
+          updateOne: async () => ({ matchedCount: matched }),
           bulkWrite: async (operations) => void written.push(...operations)
         })
 
@@ -61,6 +64,7 @@ function log(partitions, changes = [], id = 0) {
   return {
     log: new Log(db, collection, partitions),
     killed,
+    begun,
     written,
     signal: controller.signal
   }
@@ -178,4 +182,12 @@ it('should refuse a change that comes without its images', async () => {
   const { log: followed, signal } = log([], [change(1, 'update', undefined, {})])
 
   await assert.rejects(followed.follow(signal), /without its images/)
+})
+
+it('should start over where its checkpoint is gone', async () => {
+  const { log: followed, begun, signal } = log([], [change(1, 'insert', null, {})], 0, 0)
+
+  await followed.follow(signal)
+
+  assert.equal(begun.length, 2)
 })
