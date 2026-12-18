@@ -49,8 +49,20 @@ A [stream](/documentation/collections.md) ends with a token of changes where two
 
   `- images: false` stops keeping them, and a token issued before is then refused with `410`.
 
-A token lasts as long as the oplog of the replica set holds the point it names — its window, which
-the size of the oplog and the rate of writes decide.
+A token of changes is a position in the collection's **change log**, `{collection}_changes`: for
+each partition of the collection — each value of a property `entity.stream` names, or the whole
+collection — the records that changed in it, each once, at the position of its last change. One
+replica of the component keeps it, reading the oplog once from its checkpoint,
+`{collection}_changes_checkpoint`; another takes over where atomicity is configured, and without it
+every replica keeps it.
 
-A read from a token scans the oplog from the point it names: it costs what the whole replica set
-wrote since, whatever of it concerns the collection.
+- **A read costs its partition's changes** since the token, through an index, whatever the rest of
+  the replica set wrote.
+- **A token lasts while the log does.** The log starts over — and refuses its tokens with `410` —
+  where the oplog no longer holds its checkpoint, which happens where no replica kept the log for
+  longer than the oplog's window, and where the collection is dropped or renamed.
+- **A read of changes waits for the log** to reach the moment it was made, which is milliseconds
+  where a replica keeps it. Where none does for `TOA_STREAM_WAIT` milliseconds (10000), it is refused
+  with `503`.
+- **The log costs** one small entry per partition and record, written off the operation's path, and
+  one write to the checkpoint's collection per read of changes.
