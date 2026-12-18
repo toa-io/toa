@@ -82,3 +82,25 @@ it('should not follow a storage that keeps no log', async () => {
 
   await follower.disconnect()
 })
+
+it('should stop while it waits for the lock another replica holds', async () => {
+  const storage = new Storage()
+  const atom = new Atom()
+
+  // the atom closes only after the follower, so the follower's own signal ends the wait
+  atom.lock = (key, routine, signal) =>
+    new Promise((resolve, reject) =>
+      signal.addEventListener('abort', () => reject(new Error('given up')), {
+        once: true
+      })
+    )
+
+  const follower = new Follower(storage, atom)
+
+  await follower.connect()
+  await settled()
+
+  await follower.disconnect()
+
+  assert.equal(storage.calls.length, 0)
+})

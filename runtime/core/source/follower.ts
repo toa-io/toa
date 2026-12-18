@@ -52,9 +52,14 @@ export class Follower extends Connector {
     while (!closing.aborted)
       try {
         if (this.#atom.arbitrated)
-          await this.#atom.lock(KEY, async (lost) => {
-            await this.#follow(AbortSignal.any([closing, lost]))
-          })
+          // the wait for the lock ends with the follower: the atom closes only after it
+          await this.#atom.lock(
+            KEY,
+            async (lost) => {
+              await this.#follow(AbortSignal.any([closing, lost]))
+            },
+            closing
+          )
         else await this.#follow(closing)
       } catch (error) {
         if (closing.aborted) return

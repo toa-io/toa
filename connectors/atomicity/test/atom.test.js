@@ -72,6 +72,25 @@ describe('lock', () => {
     assert.equal(attempts.length, made, 'tried again after it was closed')
   })
 
+  it('gives up a lock it waits for once its signal aborts', async () => {
+    const { connection, attempts } = connected(Infinity)
+    const atom = new Atom(connection, 'group')
+    const giving = new AbortController()
+
+    const waiting = atom.lock('key', async () => 'done', giving.signal)
+
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    giving.abort()
+
+    await assert.rejects(waiting, { code: 405 })
+
+    const made = attempts.length
+
+    await new Promise((resolve) => setTimeout(resolve, 500))
+
+    assert.equal(attempts.length, made, 'tried again after its signal aborted')
+  })
+
   it('gives up once the connection is closed', async () => {
     const { connection } = connected(Infinity)
     const atom = new Atom(connection, 'group')
