@@ -26,7 +26,8 @@
     "@toa.io/boot": "*",
     "@toa.io/operations": "*",
     "@toa.io/userland": "*",
-    "paseto": "4.0.1"
+    "paseto": "4.0.1",
+    "wtfnode": "0.10.1"
   },
   "peerDependenciesMeta": {
     "@toa.io/boot": {
@@ -39,6 +40,9 @@
       "optional": true
     },
     "paseto": {
+      "optional": true
+    },
+    "wtfnode": {
       "optional": true
     }
   },
