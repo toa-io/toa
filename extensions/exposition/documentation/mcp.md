@@ -19,7 +19,9 @@ exposition:
 <dd>Browser origins the endpoint answers. A request carrying an <code>Origin</code> that is not
 listed is <code>403</code>, and an empty list admits none; a request carrying none is unaffected.</dd>
 <dt><code>anonymous</code></dt>
-<dd>Whether the endpoint answers without a credential. It does not unless it says so.</dd>
+<dd>Whether the endpoint answers without a credential. It does not unless it says so. A credential
+that is presented and refused is <code>401</code> either way, so a client whose token expired is
+told to get a new one rather than answered as anonymous.</dd>
 <dt><code>hosts</code></dt>
 <dd>A host of its own per authority, where the endpoint is served at the root. See
 <a href="#a-host-of-its-own">A host of its own</a>.</dd>
