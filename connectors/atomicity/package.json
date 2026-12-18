@@ -1,6 +1,6 @@
 {
   "name": "@toa.io/atomicity",
-  "version": "1.0.0-alpha.367",
+  "version": "1.0.0-alpha.368",
   "type": "module",
   "description": "Toa Atomicity Connector",
   "author": "temich <tema.gurtovoy@gmail.com>",
@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@sesamecare-oss/redlock": "1.4.0",
-    "@toa.io/core": "1.0.0-alpha.367",
+    "@toa.io/core": "1.0.0-alpha.368",
     "@toa.io/generic": "1.0.0-alpha.358",
     "ioredis": "6.1.1",
     "n-and-i": "0.3.4",

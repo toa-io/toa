@@ -1,6 +1,6 @@
 {
   "name": "@toa.io/cli",
-  "version": "1.0.0-alpha.367",
+  "version": "1.0.0-alpha.368",
   "type": "module",
   "description": "Toa CLI",
   "author": "temich <tema.gurtovoy@gmail.com>",
@@ -47,10 +47,10 @@
     }
   },
   "dependencies": {
-    "@toa.io/core": "1.0.0-alpha.367",
-    "@toa.io/definitions": "1.0.0-alpha.367",
+    "@toa.io/core": "1.0.0-alpha.368",
+    "@toa.io/definitions": "1.0.0-alpha.368",
     "@toa.io/generic": "1.0.0-alpha.358",
-    "@toa.io/norm": "1.0.0-alpha.367",
+    "@toa.io/norm": "1.0.0-alpha.368",
     "dotenv": "18.0.10",
     "openspan": "1.0.0-alpha.354",
     "tinyglobby": "0.2.17",

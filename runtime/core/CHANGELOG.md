@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.368](https://github.com/toa-io/toa/compare/v1.0.0-alpha.367...v1.0.0-alpha.368) (2026-12-18)
+
+### Bug Fixes
+
+* a follower waiting for the lock stops with its component ([080b90e](https://github.com/toa-io/toa/commit/080b90ec1a49a87ae0ab8813d6495dfca4cd1631))
+
+
 # [1.0.0-alpha.367](https://github.com/toa-io/toa/compare/v1.0.0-alpha.366...v1.0.0-alpha.367) (2026-12-18)
 
 ### Features
