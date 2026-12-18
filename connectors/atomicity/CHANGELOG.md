@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.367](https://github.com/toa-io/toa/compare/v1.0.0-alpha.366...v1.0.0-alpha.367) (2026-12-18)
+
+### Features
+
+* a stream reads its changes from a log ([6e92f55](https://github.com/toa-io/toa/commit/6e92f55c55f80ff752fd1e527acb394e0a3c93c9))
+
+
 # [1.0.0-alpha.358](https://github.com/toa-io/toa/compare/v1.0.0-alpha.357...v1.0.0-alpha.358) (2026-12-14)
 
 **Note:** Version bump only for package @toa.io/atomicity
