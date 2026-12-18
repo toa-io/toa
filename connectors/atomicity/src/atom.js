@@ -121,18 +121,23 @@ export class Atom extends Connector {
 
   /**
    * Runs `routine` holding `keys`, and while it holds them no other replica of the group does.
-   * Waits for as long as it takes to acquire them, until the atom closes.
+   * Waits for as long as it takes to acquire them, until the atom closes or `signal` aborts.
    *
    * @param {string | string[]} keys
    * @param {() => Promise<any>} routine
+   * @param {AbortSignal} [signal] what the wait gives up on, besides the atom closing
    * @returns {Promise<any>}
    */
-  async lock(keys, routine) {
+  async lock(keys, routine, signal) {
     if (this.#connection.redlock === undefined)
       throw new Error('Locking requires atomicity. Set TOA_ATOMICITY_REDIS.')
 
     const resources = this.#keys(LOCK, keys)
-    const closing = this.#closing.signal
+    const closing =
+      signal === undefined
+        ? this.#closing.signal
+        : AbortSignal.any([this.#closing.signal, signal])
+
     const started = performance.now()
     let acquired = false
 
