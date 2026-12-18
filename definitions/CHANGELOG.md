@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.366](https://github.com/toa-io/toa/compare/v1.0.0-alpha.365...v1.0.0-alpha.366) (2026-12-18)
+
+### Bug Fixes
+
+* declare every package a package loads ([ce043e3](https://github.com/toa-io/toa/commit/ce043e365f30744c6e062a9ccad40dc918e35a63))
+
+
 # [1.0.0-alpha.365](https://github.com/toa-io/toa/compare/v1.0.0-alpha.364...v1.0.0-alpha.365) (2026-12-18)
 
 **Note:** Version bump only for package @toa.io/definitions

@@ -1,6 +1,6 @@
 {
   "name": "@toa.io/operations",
-  "version": "1.0.0-alpha.365",
+  "version": "1.0.0-alpha.366",
   "type": "module",
   "description": "Toa Deployment",
   "homepage": "https://toa.io",
@@ -28,10 +28,10 @@
     "test": "echo \"Error: run tests from root\" && exit 1"
   },
   "dependencies": {
-    "@toa.io/definitions": "1.0.0-alpha.365",
+    "@toa.io/definitions": "1.0.0-alpha.366",
     "@toa.io/generic": "1.0.0-alpha.358",
     "@toa.io/kubernetes": "1.0.0-alpha.301",
-    "@toa.io/norm": "1.0.0-alpha.365",
+    "@toa.io/norm": "1.0.0-alpha.366",
     "oxc-parser": "0.162.0",
     "paseto": "4.0.1"
   },
