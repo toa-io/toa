@@ -23,6 +23,12 @@ export interface Atom extends Connector {
   slots(total: number): number[] | null
 
   /**
+   * Whether there is something to arbitrate through: without it `lock` and `meter` reject, and
+   * nothing is claimed. Answered once the atom is open.
+   */
+  readonly arbitrated: boolean
+
+  /**
    * Calls `listener` with the assignment this replica holds, and again whenever it changes —
    * one arrived, was lost, or the group resized. Answers with what removes the listener
    * again.

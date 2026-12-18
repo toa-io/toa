@@ -431,6 +431,7 @@ Feature: A stream ends with a token
     When I call `streams.tokens.stream` with:
       """yaml
       query:
+        criteria: owner==alice
         token: eyJ2IjoxfQ
       """
     Then the following exception is thrown:
@@ -442,6 +443,7 @@ Feature: A stream ends with a token
     When I call `streams.tokens.stream` with:
       """yaml
       query:
+        criteria: owner==alice
         limit: 2
         sort: title:desc
       """

@@ -7,6 +7,7 @@ import { Outbox } from './outbox.js'
 import { bulkWrite } from './bulk.js'
 import { Migrations } from './migrations.js'
 import { Streams } from './streams.js'
+import { Log } from './log.js'
 import { conflicted, query } from './measurements.js'
 import { ReturnDocument } from 'mongodb'
 
@@ -39,6 +40,15 @@ export class Storage extends Connector {
   /** @type {Streams | undefined} what a stream reads, and where it continues from */
   #streams
 
+  /**
+   * @type {Log | undefined} the log of changes a stream continues from: absent where no operation
+   * reads a stream, or where the deployment keeps no history of the collection
+   */
+  #log
+
+  /** whether an operation of the component reads a stream */
+  #stream
+
   /** how a record is written and read back, which depends on what the entity declares */
   #to
   #from
@@ -47,11 +57,12 @@ export class Storage extends Connector {
   /** properties held as BSON dates, so that a criterion against one is one too */
   #dates
 
-  constructor(client, entity) {
+  constructor(client, entity, options = {}) {
     super()
 
     this.#client = client
     this.#entity = entity
+    this.#stream = options.stream === true
 
     const { to, from, changes, dates } = codec(entity?.properties)
 
@@ -90,6 +101,22 @@ export class Storage extends Connector {
     return true
   }
 
+  /** Whether this storage keeps a log of changes, which is known once it is open. */
+  get follows() {
+    return this.#log !== undefined
+  }
+
+  /**
+   * Keeps the log of changes until `signal` is aborted.
+   *
+   * @param {AbortSignal} signal
+   */
+  async follow(signal) {
+    if (this.#log === undefined) return
+
+    await this.#log.follow(signal)
+  }
+
   /** This storage converges. */
   get converges() {
     return true
@@ -116,11 +143,21 @@ export class Storage extends Connector {
     await this.#outbox?.index()
     await this.#inbox?.index()
 
+    // the history of a collection is kept where it is read, and where MongoDB can tell it
+    const history =
+      this.#stream && this.#client.transactional === true && (await this.#images())
+
+    if (history) {
+      this.#log = new Log(this.#client.db, this.#collection, this.#entity?.stream ?? [])
+
+      await this.#log.open()
+    } else this.#log = undefined
+
     this.#streams = new Streams(
       this.#collection,
       () => this.#client.instance.client,
       this.#from,
-      this.#client.transactional === true && (await this.#images())
+      this.#log
     )
   }
 

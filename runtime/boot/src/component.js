@@ -30,7 +30,8 @@ const create = async (manifest, locator) => {
   const storage = await boot.storage(
     manifest,
     events !== undefined || destinations.length > 0,
-    boot.inbox(manifest)
+    boot.inbox(manifest),
+    boot.streams(manifest)
   )
   const context = await boot.context(manifest)
   const emission = await boot.emission(events, locator, context)
@@ -42,6 +43,7 @@ const create = async (manifest, locator) => {
   boot.regional(destinations)
 
   const outbox = boot.outbox(manifest, storage, emission, destinations)
+  const follower = boot.follower(manifest, storage)
 
   let state
 
@@ -70,6 +72,9 @@ const create = async (manifest, locator) => {
   const component = new Component(locator, operations)
 
   if (storage) component.depends(storage)
+
+  // the log of changes is kept while the component runs, and stops with it
+  if (follower) component.depends(follower)
 
   // the outbox owns the emission and the storage, so it drains before either goes down
   if (outbox) component.depends(outbox)
