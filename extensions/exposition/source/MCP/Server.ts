@@ -121,10 +121,16 @@ export class Server {
     if (origin !== undefined && !this.origins.has(origin))
       throw new http.Forbidden('Origin is not allowed')
 
+    const identity = (context as { identity?: unknown }).identity
+
+    // a credential presented and refused is not the absence of one: answered as anonymous,
+    // it would leave the client nothing that tells it to get a new one
+    if (identity == null && context.request.headers.authorization !== undefined)
+      throw new http.Unauthorized()
+
     if (this.options.anonymous === true) return
 
-    if ((context as { identity?: unknown }).identity == null)
-      throw new http.Unauthorized()
+    if (identity == null) throw new http.Unauthorized()
   }
 
   private async answer(
