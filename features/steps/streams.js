@@ -4,6 +4,7 @@ import { diff } from 'jest-diff'
 import { match } from '@toa.io/generic'
 import { load as parse } from 'js-yaml'
 import { MongoClient } from 'mongodb'
+import { Factory } from '@toa.io/atomicity'
 
 import * as stage from './.workspace/components/index.js'
 
@@ -203,6 +204,64 @@ When(
 
     await this.held.session.commitTransaction()
     await release(this)
+  }
+)
+
+Given(
+  'the log of {component} is kept by another replica',
+  /**
+   * Holds the lock a replica keeps the log of the component under, as a replica that keeps it
+   * would, until the scenario lets it go.
+   *
+   * @param {string} id
+   * @this {toa.features.Context}
+   */
+  async function (id) {
+    const atom = new Factory().atom(id)
+
+    await atom.connect()
+
+    let release
+    const released = new Promise((resolve) => (release = resolve))
+    let acquired
+    const holding = new Promise((resolve) => (acquired = resolve))
+
+    const held = atom.lock('changes', async () => {
+      acquired()
+      await released
+    })
+
+    await holding
+
+    this.keeper = { release, held }
+  }
+)
+
+When(
+  'the other replica stops keeping the log of {component}',
+  /** @this {toa.features.Context} */
+  async function () {
+    assert.ok(this.keeper !== undefined, 'No other replica keeps the log')
+
+    this.keeper.release()
+    await this.keeper.held
+    this.keeper = undefined
+  }
+)
+
+After(async function () {
+  if (this.keeper === undefined) return
+
+  this.keeper.release()
+  await this.keeper.held.catch(() => undefined)
+  this.keeper = undefined
+})
+
+When(
+  'the {component} collection is dropped',
+  /** @param {string} id */
+  async function (id) {
+    await using(id, (collection) => collection.drop())
   }
 )
 

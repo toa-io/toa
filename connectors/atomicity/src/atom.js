@@ -73,6 +73,11 @@ export class Atom extends Connector {
     return owned
   }
 
+  /** Whether there is a Redis to arbitrate through. */
+  get arbitrated() {
+    return this.#connection.redlock !== undefined
+  }
+
   /**
    * Calls `listener` with the assignment this replica holds, and again whenever it changes —
    * one arrived, was lost, or the group resized. Answers with what removes the listener again.

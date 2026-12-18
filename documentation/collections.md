@@ -53,7 +53,7 @@ An operation of scope `stream` is handed the parts and answers what it makes of 
 ```javascript
 // operations/export.js
 export async function* effect(input, stream) {
-  for await (const part of stream) if (part.entry !== undefined) yield toRow(part.entry);
+  for await (const part of stream) if (part.entry !== undefined) yield toRow(part.entry)
 }
 ```
 

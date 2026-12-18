@@ -23,6 +23,8 @@ export const codes = {
   DuplicateCall: 307,
   /** a stream token names a point of the storage's history it no longer holds */
   StateHistory: 308,
+  /** a read of changes waited for the storage's history to reach it, and it did not */
+  StateBehind: 309,
 
   Communication: 400,
   Transmission: 401,
@@ -180,6 +182,7 @@ export const StateInitializationException = derive('StateInitialization')
 export const DuplicateException = derive('Duplicate')
 export const DuplicateCallException = derive('DuplicateCall')
 export const StateHistoryException = derive('StateHistory')
+export const StateBehindException = derive('StateBehind')
 export const CommunicationException = derive('Communication')
 export const TransmissionException = derive('Transmission')
 export const EndpointException = derive('Endpoint')
@@ -233,6 +236,8 @@ const OUTCOME: Record<keyof typeof codes, 'permanent' | 'transient'> = {
   DuplicateCall: 'permanent',
   // history a storage has let go of does not come back
   StateHistory: 'permanent',
+  // the history is kept again once a replica takes it over
+  StateBehind: 'transient',
 
   Communication: 'transient',
   // nothing is listening on that queue yet — a deployment in progress, most of the time

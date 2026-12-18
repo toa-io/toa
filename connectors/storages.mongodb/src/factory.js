@@ -5,6 +5,6 @@ export class Factory {
   storage(locator, entity, options = {}) {
     const client = new Client(locator, options.outbox === true, options.inbox === true)
 
-    return new Storage(client, entity)
+    return new Storage(client, entity, { stream: options.stream === true })
   }
 }

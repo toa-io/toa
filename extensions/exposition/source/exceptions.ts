@@ -19,6 +19,9 @@ export function rethrow(exception: Exception | HTTPException): void {
     // a stream token names a point the storage no longer holds
     CORE_EXCEPTIONS.StateHistory,
     GONE,
+    // a read of changes the storage was not keeping up with
+    CORE_EXCEPTIONS.StateBehind,
+    SERVICE_UNAVAILABLE,
     CORE_EXCEPTIONS.Duplicate,
     CONFLICT,
     CORE_EXCEPTIONS.StateConcurrency,
@@ -57,6 +60,7 @@ const CORE_EXCEPTIONS = {
   StateNotFound: 302,
   StatePrecondition: 303,
   StateHistory: 308,
+  StateBehind: 309,
   StateConcurrency: 304,
   EntityGuard: 213,
   Duplicate: 306,

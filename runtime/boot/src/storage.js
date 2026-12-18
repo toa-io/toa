@@ -12,15 +12,21 @@ const require = createRequire(import.meta.url)
  *   commit it with the entity
  * @param {boolean} inbox whether any of its operations declares `once`, and so needs a place to
  *   record the call it commits
+ * @param {boolean} [stream] whether any of its operations is of scope `stream`, and so its
+ *   changes are read
  */
-export const storage = async (manifest, outbox, inbox) => {
+export const storage = async (manifest, outbox, inbox, stream = false) => {
   if (manifest.entity === undefined) return
 
   const Factory = await load(manifest)
 
   /** @type {import('@toa.io/core/types').storages.Factory} */
   const factory = new Factory()
-  const storage = factory.storage(manifest.locator, manifest.entity, { outbox, inbox })
+  const storage = factory.storage(manifest.locator, manifest.entity, {
+    outbox,
+    inbox,
+    stream
+  })
 
   // a component whose structure nothing will make must not start with the structure it lacks;
   // what it inherits was written for descendants that store, and one that stores nothing has

@@ -1,0 +1,27 @@
+namespace: streams
+name: shared
+
+# A set each entry of which is read by several readers: an entry is in the partition of each.
+
+entity:
+  stream: [readers]
+  properties:
+    readers:
+      type: array
+      items:
+        type: string
+    title:
+      type: string
+
+operations:
+  transit:
+    concurrency: retry
+    input:
+      type: object
+      properties:
+        readers:
+          type: array
+          items:
+            type: string
+        title:
+          type: string
