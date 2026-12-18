@@ -1,4 +1,4 @@
-Feature: A token lasts as long as the history the storage keeps
+Feature: A token lasts as long as the log of the collection
 
   Background:
     Given an environment variable `TOA_DEV` is set to "0"
@@ -9,7 +9,7 @@ Feature: A token lasts as long as the history the storage keeps
     And an environment variable `TOA_AMQP_CONTEXT__PASSWORD` is set to "secret"
 
   @containers
-  Scenario: A token older than the history the storage keeps
+  Scenario: A token outlives the history the storage keeps
     Given an environment variable `TOA_MONGODB_STREAMS_TOKENS` is set to "mongodb://localhost:31022"
     When I start docker container `mongodb-rs`
     And I compose `streams.tokens` component
@@ -31,9 +31,10 @@ Feature: A token lasts as long as the history the storage keeps
       query:
         criteria: owner==alice
       """
-    Then the following exception is thrown:
+    Then the stream ended with a token
+    And the parts read are:
       """yaml
-      code: 308
+      []
       """
 
   @containers

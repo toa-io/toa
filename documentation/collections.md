@@ -76,6 +76,9 @@ nothing read before it is lost.
 **A token that is refused with `410`** names a point the storage no longer remembers. Drop the copy
 and read the collection again, without a token.
 
+**A read refused with `503`** could not be answered yet: the storage was not keeping up with the
+changes. Ask again later with the same token; nothing is lost.
+
 **A token belongs to its query.** Presented with other criteria, or another order, it is refused
 with `400`.
 
@@ -83,6 +86,25 @@ with `400`.
 further of the collection is read. A change arrives for any entry of the collection, including
 those deeper than the window; ordered by `CREATED`, an entry older than the last one the window held is
 one of those.
+
+## Partitions
+
+A collection is read by whom it belongs to: a reader reads its own entries, and its changes should
+cost what changed in them. An entity declares the properties its streams are read by:
+
+```yaml
+# manifest.toa.yaml
+entity:
+  stream: [owner]
+```
+
+Each value of `owner` is a partition, and a read of changes costs the changes of its partition
+alone. A property that holds an array puts an entry in the partition of each of its values; an
+entity that declares none has one partition, the whole collection.
+
+A read names its partition by equality in its criteria — `owner==alice`, which is what a route
+variable `/:owner` makes. A read of an entity that declares partitions and names none is refused
+with `400`.
 
 ## The query
 
@@ -105,8 +127,11 @@ A storage that remembers no such order still ends a window with a token that con
 ends a complete stream with `{ "token": null }`: the collection is whole, and there is nothing to continue
 from. What changed in it is learned by reading it again.
 
-**How long a token lasts** is how long the storage keeps that history. A token past it is refused
-with `410`.
+**How long a token lasts** is how long the storage keeps that history, which it says in its own
+documentation. A token past it is refused with `410`.
+
+**A read of changes answers every write committed before it was made**, and may wait for the
+storage to have them in order.
 
 ## Over HTTP
 

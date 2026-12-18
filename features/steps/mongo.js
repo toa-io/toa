@@ -155,6 +155,7 @@ async function seed(id, documents) {
     // earlier scenario would read as one this scenario's boot created
     await outbox.drop().catch(() => undefined)
     await inbox.drop().catch(() => undefined)
+    await unlog(db, collection)
     await forget(db, collection)
 
     if (documents.length > 0) await collection.insertMany(documents)
@@ -171,6 +172,7 @@ Given(
       await collection.deleteMany({})
       await outbox.drop().catch(() => undefined)
       await inbox.drop().catch(() => undefined)
+      await unlog(db, collection)
       await forget(db, collection)
     })
   }
@@ -610,6 +612,18 @@ async function holds(id, table, database = DATABASE) {
     },
     database
   )
+}
+
+/**
+ * The change log of a collection and its checkpoint go with it: a log left by an earlier scenario
+ * would answer for records this one never wrote.
+ */
+async function unlog(db, collection) {
+  for (const suffix of ['_changes', '_changes_checkpoint'])
+    await db
+      .collection(collection.collectionName + suffix)
+      .drop()
+      .catch(() => undefined)
 }
 
 async function using(id, fn, database = DATABASE) {

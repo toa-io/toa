@@ -121,6 +121,12 @@ properties:
         type: boolean
       custom:
         type: boolean
+      # the properties its streams are read by: each value of one is a partition of its changes
+      stream:
+        type: array
+        uniqueItems: true
+        items:
+          $ref: "#/definitions/name"
     required: [properties]
     additionalProperties: false
 

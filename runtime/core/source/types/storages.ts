@@ -154,6 +154,19 @@ export interface Storage extends Connector {
    * never take a record from another region.
    */
   readonly converges?: boolean
+
+  /**
+   * Whether this storage keeps a log of the changes its streams are read from, and so has to be
+   * followed. Answered once it is open: it depends on what the deployment can do.
+   */
+  readonly follows?: boolean
+
+  /**
+   * Keeps the log of changes until `signal` is aborted, and resolves then. Rejects where it can
+   * no longer keep it, and is called again. Safe where two replicas call it at once: what they
+   * write is the same.
+   */
+  follow?(signal: AbortSignal): Promise<void>
 }
 
 /**
@@ -165,6 +178,8 @@ export interface Entity {
   custom?: boolean
   /** in the order they are applied; what a step is belongs to the storage that reads it */
   migrations?: Migration[]
+  /** the properties its streams are read by: each value of one is a partition of its changes */
+  stream?: string[]
 }
 
 /**
@@ -184,6 +199,9 @@ export interface StorageOptions {
 
   /** whether any of its operations declares `once`, and so needs a place to record a call */
   inbox?: boolean
+
+  /** whether any of its operations is of scope `stream`, and so its changes are read */
+  stream?: boolean
 }
 
 export interface Factory {

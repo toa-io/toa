@@ -1,22 +1,23 @@
 import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
-import { Long, Timestamp } from 'mongodb'
+import { Timestamp } from 'mongodb'
 import { exceptions, parts } from '@toa.io/core'
 import { match } from './match.js'
 
 /**
  * A collection read as a stream, and what changed in it since a token.
  *
- * A token is a position in the history MongoDB keeps of the writes committed to the collection —
- * a change stream's resume token — so what it continues from is the order writes committed in.
- * A first read takes the position before it reads anything: what committed before it is in what
- * the read finds, and what committed after it is in the next read. A window is read after the last
- * `_id` of the one before it, ordered by `_id`, which never changes, so an entry stays on one side
- * of a window boundary for the whole read.
+ * What changed is read from the collection's log of changes (`log.js`), in the partition the
+ * read's criteria name. A position is one in the order writes committed in, as MongoDB states it.
+ * A first read writes a fence, a point in that order after every write committed before the read,
+ * and reads the collection at or after it: what committed before is in what the read finds, and
+ * what committed after is in the log past the fence. A window is read after the last `_id` of the
+ * one before it, ordered by `_id`, which never changes, so an entry stays on one side of a window
+ * boundary for the whole read.
  *
- * Where MongoDB keeps no such history — a standalone server, or a collection that keeps no images
- * of a record before a change — windows are still read, and a complete read ends with a `null`
- * token: there is nothing to continue from.
+ * Where there is no log — a standalone server, a collection that keeps no images, or a component
+ * that reads no stream — windows are still read, and a complete read ends with a `null` token:
+ * there is nothing to continue from.
  */
 export class Streams {
   /** @type {import('mongodb').Collection} */
@@ -28,14 +29,14 @@ export class Streams {
   /** @type {(record: object) => object} */
   #from
 
-  /** whether a position can be taken and read from */
-  #history
+  /** @type {import('./log.js').Log | undefined} */
+  #log
 
-  constructor(collection, client, from, history) {
+  constructor(collection, client, from, log) {
     this.#collection = collection
     this.#client = client
     this.#from = from
-    this.#history = history
+    this.#log = log
   }
 
   /**
@@ -47,6 +48,9 @@ export class Streams {
     const { criteria, options } = translated
     const hash = digest(criteria, options.sort)
 
+    // a read the log cannot answer is refused before it reads anything
+    const partition = this.#log?.partition(criteria)
+
     if (given === undefined) return await this.#first(criteria, options, hash)
 
     const token = decode(given)
@@ -57,16 +61,16 @@ export class Streams {
       )
 
     if (token.id !== undefined) return await this.#window(criteria, options, hash, token)
-    if (token.p === null || !this.#history) throw lost()
+    if (token.s === null || this.#log === undefined) throw lost()
 
-    return await this.#changes(criteria, options, hash, token)
+    return await this.#changes(criteria, options, hash, token, partition)
   }
 
   async #first(criteria, options, hash) {
     const session = this.#client().startSession({ causalConsistency: true })
 
     try {
-      const position = this.#history ? await this.#position(session) : null
+      const position = this.#log === undefined ? null : await this.#fence(session)
 
       return await this.#read(criteria, options, hash, session, position, undefined)
     } catch (exception) {
@@ -77,13 +81,13 @@ export class Streams {
   }
 
   async #window(criteria, options, hash, token) {
-    if (token.p !== null && !this.#history) throw lost()
+    if (token.p !== null && this.#log === undefined) throw lost()
 
     const session = this.#client().startSession({ causalConsistency: true })
 
     if (token.t !== null) session.advanceOperationTime(new Timestamp(BigInt(token.t)))
 
-    const position = token.p === null ? null : { p: token.p, t: token.t }
+    const position = token.p === null ? null : { p: token.p, t: token.t, g: token.g }
 
     try {
       return await this.#read(criteria, options, hash, session, position, {
@@ -98,27 +102,14 @@ export class Streams {
   }
 
   /**
-   * The position: the resume token of a change stream opened with a batch of none. Its
-   * operation time is where a window is read at, so that a member of the replica set behind it
-   * waits until it has replicated it.
+   * The position a first read is at: the fence's, once the log has reached it, which is also
+   * what names the log's generation.
    */
-  async #position(session) {
-    const db = this.#collection.s.db
-    const name = this.#collection.collectionName
+  async #fence(session) {
+    const fence = await this.#log.fence(session)
+    const checkpoint = await this.#log.reach(fence.position)
 
-    const reply = await db.command(
-      { aggregate: name, pipeline: [{ $changeStream: {} }], cursor: { batchSize: 0 } },
-      { session }
-    )
-
-    const { postBatchResumeToken } = reply.cursor
-
-    // the driver gives an id that fits a number as a number, and `killCursors` takes a long
-    const id = Long.fromValue(reply.cursor.id)
-
-    if (!id.isZero()) await db.command({ killCursors: name, cursors: [id] }, { session })
-
-    return { p: postBatchResumeToken._data, t: session.operationTime.toString() }
+    return { p: fence.position, t: fence.time, g: checkpoint.g }
   }
 
   /**
@@ -165,6 +156,7 @@ export class Streams {
         if (limit !== undefined && count === limit && options.stop !== true) {
           const window = {
             v: VERSION,
+            g: position?.g ?? null,
             p: position?.p ?? null,
             t: position?.t ?? null,
             id: last.id,
@@ -176,7 +168,9 @@ export class Streams {
           yield parts.token(encode(window))
         } else
           yield parts.token(
-            position === null ? null : encode({ v: VERSION, p: position.p, h: hash })
+            position === null
+              ? null
+              : encode({ v: VERSION, g: position.g, s: position.p, h: hash })
           )
       } finally {
         await cursor.close()
@@ -188,115 +182,72 @@ export class Streams {
   }
 
   /**
-   * What committed after the token that concerns the collection: a change whose image after it matches
-   * the criteria is an entry, and one whose image before it alone does is a removal. A change
-   * that concerns neither is left out by the pipeline, so a reader learns no id it cannot read.
+   * What changed in the partition since the token, up to the moment the read was made: the
+   * entries of the log, each joined to its record as it is now. A record that is gone, or that
+   * the rest of the criteria no longer select, is a removal.
    */
-  async #changes(criteria, options, hash, token) {
-    const pipeline = [
-      {
-        $match: {
-          $or: [
-            prefix(criteria, 'fullDocument.'),
-            prefix(criteria, 'fullDocumentBeforeChange.'),
-            { operationType: { $in: ENDINGS } }
-          ]
-        }
-      }
-    ]
-
-    const stream = this.#collection.watch(pipeline, {
-      startAfter: { _data: token.p },
-      fullDocument: 'required',
-      fullDocumentBeforeChange: 'required'
-    })
-
-    const limit = options.limit
-
-    let first
+  async #changes(criteria, options, hash, token, partition) {
+    const session = this.#client().startSession({ causalConsistency: true })
+    let cursor
+    let checkpoint
 
     try {
-      first = await stream.tryNext()
-    } catch (exception) {
-      await stream.close()
+      const fence = await this.#log.fence(session)
 
-      throw refusal(exception)
+      checkpoint = await this.#log.reach(fence.position)
+
+      if (checkpoint.g !== token.g) throw lost()
+
+      cursor = this.#log.entries(
+        partition,
+        token.s,
+        checkpoint.s,
+        options.limit,
+        options.projection,
+        session
+      )
+
+      // what refuses the read refuses it before a part is sent
+      await cursor.hasNext()
+    } catch (exception) {
+      await cursor?.close()
+      await session.endSession()
+
+      throw exception
     }
 
     const from = this.#from
+    const limit = options.limit
+    const { s: bound, g } = checkpoint
 
     async function* yielding() {
       let count = 0
-      let event = first
+      let last = token.s
 
       try {
-        while (event !== null) {
-          if (ENDINGS.includes(event.operationType)) throw lost()
+        for await (const entry of cursor) {
+          count++
+          last = entry.s
 
-          const part = classify(event, criteria, from)
+          const record = entry.d[0]
 
-          if (part !== undefined) {
-            count++
-
-            yield part
-          }
-
-          if (limit !== undefined && count >= limit) break
-
-          event = await stream.tryNext().catch((exception) => {
-            throw refusal(exception)
-          })
+          if (entry.removed === true || record === undefined || !match(record, criteria))
+            yield parts.removed(String(entry.r))
+          else yield parts.entry(from(record))
         }
 
-        yield parts.token(encode({ v: VERSION, p: stream.resumeToken._data, h: hash }))
+        // a full window continues from its last entry; a short one has reached the checkpoint
+        const s = limit !== undefined && count === limit ? last : bound
+
+        yield parts.token(encode({ v: VERSION, g, s, h: hash }))
       } finally {
-        await stream.close()
+        await cursor.close()
+        await session.endSession()
       }
     }
 
     return Readable.from(yielding())
   }
-}
-
-function classify(event, criteria, from) {
-  const after = event.fullDocument
-  const before = event.fullDocumentBeforeChange
-
-  if (after !== undefined && after !== null && match(after, criteria))
-    return parts.entry(from(after))
-
-  if (before !== undefined && before !== null && match(before, criteria))
-    return parts.removed(String(event.documentKey._id))
-
-  return undefined
-}
-
-/**
- * The criteria against an image of a change stream event. A key that is an operator carries
- * filters, and every other key is a field of the record.
- */
-function prefix(filter, path) {
-  const result = {}
-
-  for (const [key, value] of Object.entries(filter))
-    if (LOGICAL.includes(key)) result[key] = value.map((filter) => prefix(filter, path))
-    else if (key.startsWith('$'))
-      throw new exceptions.QuerySyntaxException(
-        `What changed in a collection cannot be read by '${key}'`
-      )
-    else result[path + key] = value
-
-  return result
-}
-
-function refusal(exception) {
-  if (
-    LOST.includes(exception?.code) ||
-    exception?.hasErrorLabel?.('NonResumableChangeStreamError')
-  )
-    return lost()
-
-  return exception
 }
 
 function lost() {
@@ -372,10 +323,13 @@ function decode(given) {
     typeof token === 'object' &&
     token.v === VERSION &&
     typeof token.h === 'string' &&
-    (typeof token.p === 'string' || token.p === null) &&
-    (token.id === undefined || typeof token.id === 'string') &&
-    (token.c === undefined || typeof token.c === 'number') &&
-    (token.id === undefined || token.t === null || typeof token.t === 'string')
+    (typeof token.g === 'string' || token.g === null) &&
+    (token.id === undefined
+      ? typeof token.s === 'string' || token.s === null
+      : (typeof token.p === 'string' || token.p === null) &&
+        typeof token.id === 'string' &&
+        (token.c === undefined || typeof token.c === 'number') &&
+        (token.t === null || typeof token.t === 'string'))
 
   if (!valid) throw lost()
 
@@ -383,18 +337,7 @@ function decode(given) {
 }
 
 /** the format of a token, which a storage that reads another refuses */
-const VERSION = 1
-
-const LOGICAL = ['$and', '$or', '$nor']
+const VERSION = 2
 
 /** what an entry never changes, and so what a read in windows may be ordered by */
 const UNMOVING = ['_id', 'CREATED']
-
-/** what ends a change stream: the collection it follows is gone or renamed */
-const ENDINGS = ['drop', 'rename', 'dropDatabase', 'invalidate']
-
-/**
- * ChangeStreamHistoryLost, ChangeStreamFatalError (a resume token that is not in the oplog), and
- * NoMatchingDocument (an image that has expired).
- */
-const LOST = [286, 280, 47]

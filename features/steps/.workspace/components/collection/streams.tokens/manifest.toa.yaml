@@ -1,9 +1,11 @@
 namespace: streams
 name: tokens
 
-# A set kept in sync: the collection keeps images, so its streams end with tokens.
+# A set kept in sync: the collection keeps images, so its streams end with tokens, and it is read
+# by its owner.
 
 entity:
+  stream: [owner]
   properties:
     owner:
       type: string

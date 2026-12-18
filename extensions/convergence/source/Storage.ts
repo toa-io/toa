@@ -164,6 +164,14 @@ export class Converging
     return this.storage.converges
   }
 
+  public get follows(): boolean | undefined {
+    return this.storage.follows
+  }
+
+  public async follow(signal: AbortSignal): Promise<void> {
+    await this.storage.follow?.(signal)
+  }
+
   public async get(query: storages.Query): Promise<storages.Record | null> {
     return this.storage.get(query)
   }
