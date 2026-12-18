@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.365](https://github.com/toa-io/toa/compare/v1.0.0-alpha.364...v1.0.0-alpha.365) (2026-12-18)
+
+### Bug Fixes
+
+* **storages:** anchor a Cloudinary transformation at both ends ([13dc306](https://github.com/toa-io/toa/commit/13dc3067d1a3ffde10f0d2e648a7e5c084eed6fb))
+
+
 # [1.0.0-alpha.364](https://github.com/toa-io/toa/compare/v1.0.0-alpha.363...v1.0.0-alpha.364) (2026-12-16)
 
 ### Features

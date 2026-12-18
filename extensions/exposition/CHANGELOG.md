@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.365](https://github.com/toa-io/toa/compare/v1.0.0-alpha.364...v1.0.0-alpha.365) (2026-12-18)
+
+### Bug Fixes
+
+* **exposition:** refuse a rejected credential at an anonymous MCP endpoint ([cad35de](https://github.com/toa-io/toa/commit/cad35dedcce9c34f8f2ec6c54ed483ffb9afcb4d))
+
+
 # [1.0.0-alpha.364](https://github.com/toa-io/toa/compare/v1.0.0-alpha.363...v1.0.0-alpha.364) (2026-12-16)
 
 ### Bug Fixes
