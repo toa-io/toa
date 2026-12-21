@@ -34,9 +34,9 @@
     "@toa.io/pointer": "1.0.0-alpha.358",
     "@toa.io/schemas": "1.0.0-alpha.358",
     "content-type": "3.1.1",
-    "ioredis": "6.1.1",
+    "ioredis": "6.2.0",
     "matchacho": "0.6.1",
-    "minimatch": "11.0.12",
+    "minimatch": "11.0.17",
     "msgpackr": "2.1.4",
     "negotiator": "1.1.0",
     "openspan": "1.0.0-alpha.354"
@@ -64,7 +64,7 @@
   },
   "devDependencies": {
     "@node-rs/bcrypt": "2.0.0",
-    "@simplewebauthn/server": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
     "@toa.io/agent": "*",
     "@toa.io/extensions.chronicles": "*",
     "@toa.io/extensions.storages": "*",

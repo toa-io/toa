@@ -29,7 +29,7 @@
     "@toa.io/definitions": "1.0.0-alpha.368",
     "@toa.io/generic": "1.0.0-alpha.358",
     "@toa.io/pointer": "1.0.0-alpha.358",
-    "ioredis": "6.1.1",
+    "ioredis": "6.2.0",
     "msgpackr": "2.1.4",
     "openspan": "1.0.0-alpha.354"
   },
