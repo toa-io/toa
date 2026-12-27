@@ -26,3 +26,14 @@ it('should be nothing when the named header is absent or empty', () => {
   assert.equal(address(request({}), 'x-real-ip'), undefined)
   assert.equal(address(request({ 'x-real-ip': ' ' }), 'x-real-ip'), undefined)
 })
+
+it('should find the named header whatever case it is configured in', () => {
+  assert.equal(
+    address(request({ 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }), 'X-Forwarded-For'),
+    '2.2.2.2'
+  )
+  assert.equal(
+    address(request({ 'cf-connecting-ip': '3.3.3.3' }), 'CF-Connecting-IP'),
+    '3.3.3.3'
+  )
+})

@@ -42,7 +42,7 @@ export class Headers extends Mapping<Record<string, string>> {
 
     return Object.entries(this.value).reduce(
       (properties: Record<string, string | undefined>, [property, header]) => {
-        const value = context.request.headers[header]
+        const value = context.request.headers[header.toLowerCase()]
 
         properties[property] = Array.isArray(value) ? value.join(', ') : value
 

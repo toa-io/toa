@@ -13,7 +13,7 @@ export class Headers implements Directive {
 
   public precall(context: Input): void {
     for (const header of this.headers)
-      if (context.request.headers[header] === undefined)
+      if (context.request.headers[header.toLowerCase()] === undefined)
         throw new BadRequest(`Header required: ${header}`)
   }
 }
