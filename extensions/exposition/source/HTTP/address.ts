@@ -8,7 +8,7 @@ import type { IncomingMessage } from './types.ts'
 export function address(request: IncomingMessage, header?: string): string | undefined {
   if (header === undefined) return
 
-  const value = request.headers[header]
+  const value = request.headers[header.toLowerCase()]
   const raw = Array.isArray(value) ? value[value.length - 1] : value
   const last = raw?.slice(raw.lastIndexOf(',') + 1).trim()
 
