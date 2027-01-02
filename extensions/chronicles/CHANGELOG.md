@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.369](https://github.com/toa-io/toa/compare/v1.0.0-alpha.368...v1.0.0-alpha.369) (2027-01-02)
+
+### Bug Fixes
+
+* **deps:** take comq 0.30.0, which keeps publishing after a refused message ([3a74f96](https://github.com/toa-io/toa/commit/3a74f96ac8ffcb661893e2975fba54438e03f652))
+
+
 # [1.0.0-alpha.368](https://github.com/toa-io/toa/compare/v1.0.0-alpha.367...v1.0.0-alpha.368) (2026-12-18)
 
 **Note:** Version bump only for package @toa.io/extensions.chronicles
